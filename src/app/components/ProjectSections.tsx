@@ -26,22 +26,31 @@ export function ProjectSections({ categories = categoryOrder }: { categories?: P
       </nav>
       {categories.map((category, index) => {
         const groups = getPortfolioGroups(category);
+        const hasCategoryDescription = category === 'projets-graphiques' || category === 'arts-visuels';
         const total = groups.reduce((sum, group) => sum + group.entries.length, 0);
         let numberOffset = 0;
         return (
-          <section key={category} id={category} className="editorial-category" aria-labelledby={`${category}-title`}>
+          <section key={category} id={category} className="editorial-category" aria-labelledby={`${category}-title`}
+            aria-describedby={hasCategoryDescription ? `${category}-description` : undefined}>
             <header className="editorial-category-header">
               <div className="editorial-category-index">
                 <span>{t('work.category', language)} / {String(index + 1).padStart(2, '0')}</span>
                 <span>{total} {t('portfolio.works', language)}</span>
               </div>
               <h2 id={`${category}-title`} className="editorial-category-title">{t(`categories.${category}.title`, language)}</h2>
+              {hasCategoryDescription && (
+                <p id={`${category}-description`} className="editorial-category-description editorial-info-description">
+                  {t(`categories.${category}.description`, language)}
+                </p>
+              )}
             </header>
             {groups.map((group, groupIndex) => {
               const offset = numberOffset;
               numberOffset += group.entries.length;
               const title = group.title ?? (group.titleKey ? t(group.titleKey, language) : t(`categories.${category}.title`, language));
               const count = `${group.entries.length} ${t(group.countLabelKey ?? 'portfolio.works', language)}`;
+              const description = group.description?.[language]
+                ?? (!hasCategoryDescription && groupIndex === 0 ? t(`categories.${category}.description`, language) : undefined);
               const parent = group.overviewTo ? getProjectById(group.id) : undefined;
               const context = parent?.description[language].split('\n\n')[0]
                 ?? (category === 'creations-video' ? t('videoReferences.description', language).split('\n\n')[0] : undefined);
@@ -60,7 +69,7 @@ export function ProjectSections({ categories = categoryOrder }: { categories?: P
                   </div>
                   <ExpandableProjectGallery entries={group.entries} category={category} numberOffset={offset}
                     groupId={group.id} label={title} config={group.homepageGallery ? getResponsiveGalleryConfig(group.homepageGallery, columns) : undefined}
-                    introduction={groupIndex === 0 ? { description: t(`categories.${category}.description`, language), context, count } : undefined}
+                    introduction={description ? { description, context, count } : undefined}
                   />
                 </div>
               );

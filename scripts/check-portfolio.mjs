@@ -148,9 +148,9 @@ try {
   const editorialVideoIds = (html) => [...html.matchAll(/href="\/video-references\/([^"?#]+)"/g)].map((match) => decodeURIComponent(match[1]));
   const homepageIds = (html) => [...html.matchAll(/data-project-id="([^"]+)"/g)].map((match) => match[1]);
   for (const [width, columns, videoCount, totalCount] of [
-    [320, 1, 2, 30], [390, 1, 2, 30], [639, 1, 2, 30],
-    [640, 2, 4, 36], [800, 2, 4, 36], [1023, 2, 4, 36],
-    [1024, 4, 8, 44], [1100, 4, 8, 44], [1440, 4, 8, 44]
+    [320, 1, 2, 31], [390, 1, 2, 31], [639, 1, 2, 31],
+    [640, 2, 4, 37], [800, 2, 4, 37], [1023, 2, 4, 37],
+    [1024, 4, 8, 45], [1100, 4, 8, 45], [1440, 4, 8, 45]
   ]) {
     const html = source.render('/', undefined, width);
     assert.deepEqual(editorialVideoIds(html), videos.slice(0, videoCount).map((video) => video.id), `Video default count at ${width}px is wrong`);
@@ -362,7 +362,8 @@ try {
   const contactHtml = source.render('/contact');
   const preservedContactLinks = [
     'mailto:zhongyuan5945@gmail.com', 'tel:+33637510836',
-    'https://www.instagram.com/zhongyuan5945', 'https://www.linkedin.com/in/yuan-zhong-b1a3a7113/'
+    'https://www.instagram.com/zhongyuan5945', 'https://www.linkedin.com/in/yuan-zhong-b1a3a7113/',
+    'https://zhongyuan5945.itch.io/'
   ];
   assert.deepEqual([...contactHtml.matchAll(/<a[^>]+href="([^"]+)"/g)].map((match) => match[1]), preservedContactLinks, 'Contact destinations were lost or changed');
   for (const text of [source.contactDetails.phoneDisplay, source.contactDetails.address, source.contactDetails.siret,

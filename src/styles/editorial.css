@@ -50,6 +50,7 @@
   font-weight: 400;
   overflow-wrap: anywhere;
 }
+.editorial-work .editorial-category-description { margin-top: 1.5rem; max-width: 46rem; }
 .editorial-work .editorial-group + .editorial-group { margin-top: clamp(3rem, 6vw, 6rem); }
 .editorial-work .editorial-group-header {
   display: flex;

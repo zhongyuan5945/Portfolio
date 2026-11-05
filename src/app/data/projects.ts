@@ -24,6 +24,7 @@ export interface ProjectVideo {
   src: string;
   poster?: string;
   title?: string;
+  sourceUrl?: string;
   placement?: 'before-gallery' | 'after-gallery';
 }
 
@@ -35,6 +36,8 @@ export interface Project {
   type?: string;
   size?: string;
   client?: string;
+  director?: string;
+  role?: { fr: string; en: string; zh: string };
   category: Category;
   subcategory?: string;
   coverImage: string;
@@ -219,6 +222,32 @@ function createProject(project: Omit<Project, 'images' | 'placeholderImages'>): 
 
 const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
   // Projets graphiques
+  {
+    id: 'dior-night-in-color',
+    title: 'Christian Dior’s Night in Color',
+    year: '2026',
+    client: 'Dior',
+    director: 'Sylvain Chomet',
+    role: { fr: 'Assistant d’animation', en: 'Animation assistant', zh: '动画助理' },
+    type: 'Court-métrage d’animation / Film de Noël',
+    category: 'projets-graphiques',
+    subcategory: 'animation',
+    imageCount: 1,
+    coverImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dior/film-noel-dior-2026-chomet.png',
+    videos: [{
+      kind: 'embed',
+      src: 'https://www.youtube.com/embed/G3kIas8ooUQ',
+      sourceUrl: 'https://www.youtube.com/watch?v=G3kIas8ooUQ',
+      poster: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dior/film-noel-dior-2026-chomet.png',
+      title: 'Christian Dior’s Night in Color',
+      placement: 'after-gallery'
+    }],
+    description: {
+      fr: 'Court-métrage d’animation réalisé par Sylvain Chomet pour la Maison Dior à l’occasion des fêtes de fin d’année 2026.\n\nInspiré de l’univers de la haute couture et du cinéma hollywoodien, le film mêle animation traditionnelle, fantaisie et élégance.\n\nJ’ai eu le plaisir de participer à sa réalisation en tant qu’assistant d’animation.',
+      en: "An animated short film directed by Sylvain Chomet for Dior's 2026 holiday season.\n\nInspired by the worlds of haute couture and classic Hollywood cinema, the film combines traditional animation, fantasy, and elegance.\n\nI had the pleasure of contributing to the production as an animation assistant.",
+      zh: '《Christian Dior’s Night in Color》是由 Sylvain Chomet 执导、为 Dior 2026 年圣诞季制作的动画短片。\n\n影片融合高级定制时装、经典好莱坞电影与传统手绘动画的艺术风格。\n\n我有幸作为动画助理参与了这部短片的制作。'
+    }
+  },
   {
     id: 'impression',
     title: 'Impression',
@@ -843,9 +872,9 @@ export const categoryInfo = {
   'projets-graphiques': {
     title: { fr: 'Projets graphiques', en: 'Graphic Design', zh: '平面设计' },
     description: {
-      fr: 'Identité de marque, systèmes éditoriaux, typographie et affiches',
-      en: 'Brand identity, editorial systems, typography and posters',
-      zh: '品牌标识、编辑系统、字体与海报设计'
+      fr: 'Créations graphiques, explorations visuelles et projets multidisciplinaires.',
+      en: 'Graphic creations, visual explorations and multidisciplinary projects.',
+      zh: '平面创作、视觉探索与跨领域设计项目。'
     },
     coverImage: 'https://images.unsplash.com/photo-1713873010288-c4617fc2b15b?w=1600'
   },
@@ -892,7 +921,7 @@ function byYearDesc(a: Project, b: Project): number {
 
 export function getProjectsByCategory(category: Category): Project[] {
   return projects
-    .filter((p) => p.category === category && !p.subcategory)
+    .filter((p) => p.category === category && p.subcategory !== 'photo')
     .sort(byYearDesc);
 }
 

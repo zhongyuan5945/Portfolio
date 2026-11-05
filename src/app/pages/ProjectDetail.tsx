@@ -37,7 +37,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
 
   // Map project fields to local variables with safe defaults
   const projectTitle = project.title ?? '';
-  const projectAuthor = project.author ?? project.client ?? '';
+  const projectAuthor = project.director ?? project.author ?? project.client ?? '';
   const projectYear = project.year ?? '';
   const projectType = project.type ?? '';
   const projectSize = project.size ?? '';
@@ -140,7 +140,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
       {/* Project Hero */}
       <section className="px-8 md:px-12 pb-20">
         <div className="max-w-[1600px] mx-auto">
-          <div className="relative overflow-hidden rounded-[2rem] h-[460px] sm:h-[520px] md:h-[620px] bg-black/10">
+          <div className="relative overflow-hidden rounded-[2rem] bg-black/10">
             <ImageWithFallback
               src={heroImage}
               placeholderSrc={heroPlaceholder}
@@ -148,7 +148,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
               className="absolute inset-0 w-full h-full object-cover"
             />
             <div className="absolute inset-0 bg-black/40" />
-            <div className="absolute inset-0 flex items-end">
+            <div className="relative min-h-[460px] sm:min-h-[520px] md:min-h-[620px] flex items-end">
               <div className="w-full p-8 md:p-12 lg:p-16">
                 <div className="max-w-3xl text-white">
                   <h1 className="text-4xl sm:text-5xl md:text-6xl tracking-tight leading-tight mb-8">
@@ -158,7 +158,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
                   <div className="grid md:grid-cols-4 gap-8 mb-12 text-sm text-white/75">
                     <div>
                       <p className="uppercase tracking-[0.25em] mb-2 text-xs text-white/60">
-                        {language === 'fr' ? 'Auteur' : language === 'en' ? 'Author' : '作者'}
+                        {project.director ? t('work.director', language) : language === 'fr' ? 'Auteur' : language === 'en' ? 'Author' : '作者'}
                       </p>
                       <p className="text-base tracking-tight">
                         {projectAuthor}
@@ -176,12 +176,26 @@ function ProjectDetailContent({ project }: { project: Project }) {
                       </p>
                       <p className="text-base tracking-tight">{projectType}</p>
                     </div>
-                    <div>
-                      <p className="uppercase tracking-[0.25em] mb-2 text-xs text-white/60">
-                        {language === 'fr' ? 'Taille' : language === 'en' ? 'Size' : '尺寸'}
-                      </p>
-                      <p className="text-base tracking-tight">{projectSize}</p>
-                    </div>
+                    {(projectSize || !project.role) && (
+                      <div>
+                        <p className="uppercase tracking-[0.25em] mb-2 text-xs text-white/60">
+                          {language === 'fr' ? 'Taille' : language === 'en' ? 'Size' : '尺寸'}
+                        </p>
+                        <p className="text-base tracking-tight">{projectSize}</p>
+                      </div>
+                    )}
+                    {project.client && (project.author || project.director) && (
+                      <div>
+                        <p className="uppercase tracking-[0.25em] mb-2 text-xs text-white/60">{t('work.client', language)}</p>
+                        <p className="text-base tracking-tight">{project.client}</p>
+                      </div>
+                    )}
+                    {project.role && (
+                      <div>
+                        <p className="uppercase tracking-[0.25em] mb-2 text-xs text-white/60">{t('work.role', language)}</p>
+                        <p className="text-base tracking-tight">{project.role[language]}</p>
+                      </div>
+                    )}
                   </div>
 
                 </div>

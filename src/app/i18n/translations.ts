@@ -48,9 +48,9 @@ categories: {
         zh: '平面项目'
       },
       description: {
-        fr: 'Identité de marque, systèmes éditoriaux, typographie et affiches', // 对应 projects.ts 的法语内容描述
-        en: 'Brand identity, editorial systems, typography and posters',
-        zh: '品牌标识、编辑系统、字体与海报设计'
+        fr: 'Créations graphiques, explorations visuelles et projets multidisciplinaires.',
+        en: 'Graphic creations, visual explorations and multidisciplinary projects.',
+        zh: '平面创作、视觉探索与跨领域设计项目。'
       }
     },
     'arts-visuels': {
@@ -108,6 +108,7 @@ categories: {
     videoPagination: { fr: 'Navigation des vidéos', en: 'Video pagination', zh: '视频分页导航' },
     browseCategories: { fr: 'Explorer les catégories', en: 'Browse categories', zh: '浏览作品分类' },
     independentProjects: { fr: 'Projets indépendants', en: 'Individual projects', zh: '独立项目' },
+    animation: { fr: 'Animation', en: 'Animation', zh: '动画' },
     drawingAndComics: { fr: 'Dessin, illustration et bande dessinée', en: 'Drawing, illustration and comics', zh: '绘画、插画与漫画' },
     works: { fr: 'œuvres', en: 'works', zh: '件作品' },
     shops: { fr: 'commerces', en: 'shops', zh: '家店铺' },
@@ -152,6 +153,8 @@ categories: {
       en: 'Client',
       zh: '客户'
     },
+    director: { fr: 'Réalisation', en: 'Director', zh: '导演' },
+    role: { fr: 'Mon rôle', en: 'My role', zh: '我的职责' },
     category: {
       fr: 'Catégorie',
       en: 'Category',

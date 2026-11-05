@@ -25,6 +25,7 @@ export interface PortfolioGroup {
   id: string;
   title?: string;
   titleKey?: string;
+  description?: { fr: string; en: string; zh: string };
   countLabelKey?: string;
   overviewTo?: string;
   layout: 'grid' | 'carousel' | 'video-pages' | 'video-thumbnails';
@@ -54,7 +55,7 @@ export function getPortfolioGroups(category: PortfolioCategory): PortfolioGroup[
 
   const projects = getAllProjectsByCategory(category);
   const groups: PortfolioGroup[] = [];
-  const appendProjects = (items: Project[], groupTitle?: string) => {
+  const appendProjects = (items: Project[], groupTitle?: string, groupIdentity?: Pick<PortfolioGroup, 'id' | 'titleKey'>) => {
     let current: PortfolioGroup | undefined;
     for (const project of items) {
       if (project.shops?.length) {
@@ -78,7 +79,8 @@ export function getPortfolioGroups(category: PortfolioCategory): PortfolioGroup[
             title: groupTitle, layout: groupTitle ? 'carousel' : 'grid', entries: [],
             homepageGallery: groupTitle ? homepageGalleryPresets.photography : undefined,
             titleKey: groupTitle ? undefined : (category === 'arts-visuels' ? 'portfolio.drawingAndComics' : 'portfolio.independentProjects'),
-            countLabelKey: groupTitle ? 'portfolio.series' : 'portfolio.works'
+            countLabelKey: groupTitle ? 'portfolio.series' : 'portfolio.works',
+            ...groupIdentity
           };
           groups.push(current);
         }
@@ -91,7 +93,16 @@ export function getPortfolioGroups(category: PortfolioCategory): PortfolioGroup[
     }
   };
 
-  appendProjects(projects.filter((project) => project.subcategory === 'photo'), 'Photos');
-  appendProjects(projects.filter((project) => project.subcategory !== 'photo'));
+  if (category === 'projets-graphiques') {
+    // Partition the already sorted projects before rendering so groups cannot interleave.
+    const animation = projects.filter((project) => project.subcategory === 'animation');
+    const otherProjects = projects.filter((project) => project.subcategory !== 'animation');
+    appendProjects(animation, undefined, { id: 'animation', titleKey: 'portfolio.animation' });
+    appendProjects(otherProjects.filter((project) => project.shops?.length));
+    appendProjects(otherProjects.filter((project) => !project.shops?.length));
+  } else {
+    appendProjects(projects.filter((project) => project.subcategory === 'photo'), 'Photos');
+    appendProjects(projects.filter((project) => project.subcategory !== 'photo'));
+  }
   return groups;
 }

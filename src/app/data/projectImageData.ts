@@ -1,5 +1,8 @@
 // Generated from src/imports/cms_clean_final.csv
 export const projectImageUrls: Record<string, string[]> = {
+  "dior-night-in-color": [
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dior/film-noel-dior-2026-chomet.png"
+  ],
   "aqi": [
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/AQI/air1-01.jpg",
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/AQI/air2-01.jpg",

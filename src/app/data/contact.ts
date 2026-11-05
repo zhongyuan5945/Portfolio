@@ -8,6 +8,7 @@ export const contactDetails = {
   siret: '903 578 938 00016',
   socialLinks: [
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/zhongyuan5945' },
-    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/yuan-zhong-b1a3a7113/' }
+    { id: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/yuan-zhong-b1a3a7113/' },
+    { id: 'itchio', label: 'itch.io', href: 'https://zhongyuan5945.itch.io/' }
   ]
 };
