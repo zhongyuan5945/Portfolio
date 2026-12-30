@@ -488,7 +488,22 @@ export const projectImageUrls: Record<string, string[]> = {
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/IMG_0912.JPG",
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/IMG_0735.JPG",
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/IMG_0589.JPG",
-    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/IMG_0020.JPG"
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/IMG_0020.JPG",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_12_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_9_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_11_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_7_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_26_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_15_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_17_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_23_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_16_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_10_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_24_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_5_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_22_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_27_128.jpg",
+    "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/20261230114036_6_128.jpg"
 
   ],
   "photo-cube-pixel": [

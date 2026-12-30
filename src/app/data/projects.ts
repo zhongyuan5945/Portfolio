@@ -653,7 +653,7 @@ const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
     author: 'Yuan ZHONG',
     type: 'Photographie',
     subcategory: 'photo',
-    imageCount: 40,
+    imageCount: 55,
     coverImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Photo/Cone%20Traffic/IMG_4975.JPG',
     description: {
     fr: 'Première observation documentée de Cone Invaders dans l’espace public européen en 2017. Le premier spécimen apparaît dans des conditions de forte chaleur, présentant des signes de déformation inhabituelle.\n\nLes cônes de signalisation sont ici interprétés comme une forme de camouflage artificiel, une entité capable d’adopter une apparence utilitaire pour s’intégrer à l’environnement urbain humain.\n\nCone Invaders est une série photographique au long cours documentant leur présence et leur propagation progressive dans l’espace public. Observés comme une forme d’organisme invasif, ils colonisent la ville par des manifestations répétitives, silencieuses et parfois instables. Le projet constitue une archive visuelle d’une infiltration discrète du paysage contemporain.',

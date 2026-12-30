@@ -1,5 +1,13 @@
 # Changelog
 
+## [v2026.12.30.1] - 2026-12-30
+
+### Added
+
+- Added 15 new photographs to the Cone Invaders project.
+
+This patch uses the requested same-day calendar revision 2026.12.30.1, preserving all previous release tags.
+
 ## [v2026.12.30+build.2] - 2026-12-30
 
 Portfolio — 2027 New Year Update, corrected production build. This retains the calendar release date and uses build metadata for the same-day correction; the previously pushed tag is preserved.
@@ -64,3 +72,5 @@ Portfolio — 2027 New Year Update. This repository uses calendar-versioned rele
 [v2026.11.05]: https://github.com/zhongyuan5945/Portfolio/compare/v2026.10.14...v2026.11.05
 
 [v2026.12.30+build.2]: https://github.com/zhongyuan5945/Portfolio/compare/v2026.12.30...v2026.12.30%2Bbuild.2
+
+[v2026.12.30.1]: https://github.com/zhongyuan5945/Portfolio/compare/v2026.12.30%2Bbuild.2...v2026.12.30.1
