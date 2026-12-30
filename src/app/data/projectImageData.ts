@@ -641,8 +641,21 @@ export const projectImageUrls: Record<string, string[]> = {
   ]
 }
 
+export const bonneAnnee2027 = {
+  title: 'Bonne Année 2027',
+  year: 2027,
+  width: 1080,
+  height: 1080,
+  src: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dessin/2027.gif'
+};
+
+export const dessinImageMetadata: Record<string, { title: string; year: number }> = {
+  [bonneAnnee2027.src]: { title: bonneAnnee2027.title, year: bonneAnnee2027.year }
+};
+
 export const dessinSubcategoryImages: Record<string, string[]> = {
   "Bonne Année": [
+    bonneAnnee2027.src,
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dessin/2026d.png",
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dessin/2026n.png",
     "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dessin/2025_画板 1.png",

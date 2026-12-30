@@ -58,7 +58,9 @@ export function ProjectSections({ categories = categoryOrder }: { categories?: P
                 <div key={group.id} className="editorial-group" aria-labelledby={`${category}-${group.id}-heading`}>
                   <div className="editorial-group-header">
                     <div className="editorial-group-label">
-                      <h3 id={`${category}-${group.id}-heading`}>{title}</h3>
+                      <h3 id={`${category}-${group.id}-heading`}>
+                        {group.browseTo ? <Link to={group.browseTo}>{title}</Link> : title}
+                      </h3>
                       <span className="editorial-group-count">{count}</span>
                     </div>
                     {group.overviewTo && (
@@ -69,6 +71,7 @@ export function ProjectSections({ categories = categoryOrder }: { categories?: P
                   </div>
                   <ExpandableProjectGallery entries={group.entries} category={category} numberOffset={offset}
                     groupId={group.id} label={title} config={group.homepageGallery ? getResponsiveGalleryConfig(group.homepageGallery, columns) : undefined}
+                    curation={group.homepageCuration}
                     introduction={description ? { description, context, count } : undefined}
                   />
                 </div>

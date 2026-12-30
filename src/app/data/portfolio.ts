@@ -2,6 +2,7 @@ import { getAllProjectsByCategory, type Category, type Project } from './project
 import { getSortedVideoReferences, type VideoReference } from './videoReferences';
 import { homepageGalleryPresets, type HomepageGalleryConfig } from './homepageGallery';
 import { getCachedVideoTitle } from './videoTitles';
+import { homepageCuration, getHomepageOrder, type HomepageCuration } from './homepageCuration';
 
 export type PortfolioCategory = Category | 'creations-video';
 
@@ -13,9 +14,14 @@ export interface ProjectCardEntry {
   id: string;
   kind: 'project' | 'shop' | 'video';
   title: string;
+  localizedTitle?: Project['localizedTitle'];
   to: string;
   thumbnail: string;
+  thumbnailFallback?: string;
+  featuredImages?: Project['featuredImages'];
   type?: string;
+  localizedType?: Project['localizedType'];
+  coverVideo?: Project['coverVideo'];
   year?: string;
   parentId?: string;
   video?: VideoReference;
@@ -28,8 +34,10 @@ export interface PortfolioGroup {
   description?: { fr: string; en: string; zh: string };
   countLabelKey?: string;
   overviewTo?: string;
+  browseTo?: string;
   layout: 'grid' | 'carousel' | 'video-pages' | 'video-thumbnails';
   homepageGallery?: HomepageGalleryConfig;
+  homepageCuration?: HomepageCuration;
   entries: ProjectCardEntry[];
 }
 
@@ -55,6 +63,14 @@ export function getPortfolioGroups(category: PortfolioCategory): PortfolioGroup[
 
   const projects = getAllProjectsByCategory(category);
   const groups: PortfolioGroup[] = [];
+  const projectEntry = (project: Project): ProjectCardEntry => ({
+    id: project.id, kind: 'project', title: project.title,
+    to: `/project/${project.id}`, thumbnail: getProjectThumbnail(project),
+    thumbnailFallback: project.thumbnailFallbackImage,
+    featuredImages: project.featuredImages,
+    type: project.type, year: project.year,
+    localizedTitle: project.localizedTitle, localizedType: project.localizedType, coverVideo: project.coverVideo
+  });
   const appendProjects = (items: Project[], groupTitle?: string, groupIdentity?: Pick<PortfolioGroup, 'id' | 'titleKey'>) => {
     let current: PortfolioGroup | undefined;
     for (const project of items) {
@@ -84,11 +100,7 @@ export function getPortfolioGroups(category: PortfolioCategory): PortfolioGroup[
           };
           groups.push(current);
         }
-        current.entries.push({
-          id: project.id, kind: 'project', title: project.title,
-          to: `/project/${project.id}`, thumbnail: getProjectThumbnail(project),
-          type: project.type, year: project.year
-        });
+        current.entries.push(projectEntry(project));
       }
     }
   };
@@ -96,13 +108,30 @@ export function getPortfolioGroups(category: PortfolioCategory): PortfolioGroup[
   if (category === 'projets-graphiques') {
     // Partition the already sorted projects before rendering so groups cannot interleave.
     const animation = projects.filter((project) => project.subcategory === 'animation');
-    const otherProjects = projects.filter((project) => project.subcategory !== 'animation');
+    const print = projects.filter((project) => project.subcategory === 'print');
+    const otherProjects = projects.filter((project) => project.subcategory !== 'animation' && project.subcategory !== 'print');
     appendProjects(animation, undefined, { id: 'animation', titleKey: 'portfolio.animation' });
+    const animationGroup = groups.find((group) => group.id === 'animation');
+    if (animationGroup) animationGroup.browseTo = '/work/projets-graphiques/animation';
+    groups.push({ id: 'impression', titleKey: 'portfolio.print', layout: 'grid', homepageGallery: homepageGalleryPresets.print, entries: print.map(projectEntry) });
     appendProjects(otherProjects.filter((project) => project.shops?.length));
-    appendProjects(otherProjects.filter((project) => !project.shops?.length));
+    appendProjects(otherProjects.filter((project) => !project.shops?.length), undefined,
+      { id: 'independent-projects', titleKey: 'portfolio.independentProjects' });
+  } else if (category === 'arts-visuels') {
+    groups.push({ id: 'drawing-and-comics', titleKey: 'portfolio.drawingAndComics', layout: 'grid',
+      countLabelKey: 'portfolio.works', entries: projects.filter(project => project.subcategory !== 'photo').map(projectEntry) });
+    groups.push({ id: 'photos', titleKey: 'portfolio.photography', layout: 'grid',
+      countLabelKey: 'portfolio.series', entries: projects.filter(project => project.subcategory === 'photo').map(projectEntry) });
+  } else if (category === 'univers-ludiques') {
+    appendProjects(projects, undefined, { id: 'games', titleKey: 'portfolio.independentProjects' });
   } else {
     appendProjects(projects.filter((project) => project.subcategory === 'photo'), 'Photos');
     appendProjects(projects.filter((project) => project.subcategory !== 'photo'));
   }
-  return groups;
+  return groups.map(group => {
+    const curation = homepageCuration[group.id];
+    return { ...group, homepageCuration: curation,
+      homepageGallery: curation?.gallery ?? group.homepageGallery,
+      entries: getHomepageOrder(group.entries, curation?.firstProjectIds) };
+  });
 }

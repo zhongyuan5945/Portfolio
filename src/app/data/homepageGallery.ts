@@ -1,4 +1,4 @@
-export type HomepageGalleryLayout = 'editorial' | 'compact-grid' | 'featured-gallery' | 'cinematic-grid';
+export type HomepageGalleryLayout = 'editorial' | 'compact-grid' | 'featured-gallery' | 'cinematic-grid' | 'curated-grid' | 'curated-archive';
 
 interface GalleryCounts {
   initialVisibleCount: number;
@@ -8,6 +8,7 @@ interface GalleryCounts {
 export interface HomepageGalleryConfig extends GalleryCounts {
   layoutVariant: HomepageGalleryLayout;
   responsiveCounts?: { mobile: GalleryCounts; tablet: GalleryCounts };
+  revealAll?: boolean;
 }
 
 const responsiveCounts = {
@@ -17,7 +18,15 @@ const responsiveCounts = {
 
 export const homepageGalleryPresets = {
   print: { initialVisibleCount: 8, loadMoreCount: 8, layoutVariant: 'compact-grid', responsiveCounts },
-  photography: { initialVisibleCount: 4, loadMoreCount: 4, layoutVariant: 'featured-gallery', responsiveCounts },
+  photography: { initialVisibleCount: 2, loadMoreCount: 4, layoutVariant: 'curated-archive', responsiveCounts: {
+    mobile: { initialVisibleCount: 2, loadMoreCount: 2 },
+    tablet: { initialVisibleCount: 2, loadMoreCount: 4 }
+  } },
+  independent: { initialVisibleCount: 4, loadMoreCount: 4, layoutVariant: 'compact-grid', responsiveCounts, revealAll: true },
+  games: { initialVisibleCount: 4, loadMoreCount: 4, layoutVariant: 'curated-grid', responsiveCounts: {
+    mobile: { initialVisibleCount: 2, loadMoreCount: 2 },
+    tablet: { initialVisibleCount: 3, loadMoreCount: 3 }
+  }, revealAll: true },
   video: { initialVisibleCount: 8, loadMoreCount: 8, layoutVariant: 'cinematic-grid', responsiveCounts }
 } satisfies Record<string, HomepageGalleryConfig>;
 
@@ -40,7 +49,7 @@ export function getGalleryVisibleCount(total: number, config: HomepageGalleryCon
 }
 
 export function getNextGalleryVisibleCount(visible: number, total: number, config: HomepageGalleryConfig): number {
-  return Math.min(total, visible + config.loadMoreCount);
+  return config.revealAll ? total : Math.min(total, visible + config.loadMoreCount);
 }
 
 export function getGallerySearchParams(params: URLSearchParams, groupId: string, count: number, config: HomepageGalleryConfig): URLSearchParams {

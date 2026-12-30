@@ -1,0 +1,15 @@
+.instagram-posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 326px), 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+.instagram-post { min-width: 0; }
+.instagram-embed-host { position: relative; min-height: 350px; }
+.instagram-post .instagram-media {
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 540px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}

@@ -177,3 +177,42 @@
   .editorial-work .editorial-gallery-button-arrow { transform: none !important; transition: none !important; }
   .editorial-work .editorial-cell-enter { animation: none; }
 }
+
+/* A composite is one project, spanning the gallery before ordinary cards.
+   Image ratios determine column widths and preserve both full compositions. */
+.editorial-work .editorial-spread .editorial-cell-composite { grid-column: 1 / -1; grid-row: auto; }
+.editorial-work .editorial-cell-composite .editorial-project-image { flex: none; }
+.editorial-work .editorial-project-images { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--editorial-gap); align-items: start; }
+@media (min-width: 640px) {
+  .editorial-work .editorial-project-images { grid-template-columns: var(--editorial-image-columns); }
+}
+
+/* Curated galleries use the same cards with ID-driven emphasis. Compact
+   secondary canvases keep full images visible and the phone page concise. */
+.editorial-work .editorial-gallery-curated-grid .editorial-project-image { aspect-ratio: 16 / 9; }
+.editorial-work .editorial-gallery-curated-grid .editorial-cell-feature .editorial-project-image { aspect-ratio: var(--editorial-aspect); }
+.editorial-work .editorial-cell-feature .editorial-project-title { font-size: .9rem; }
+.editorial-work .editorial-gallery-curated-archive { max-width: 960px; }
+.editorial-work .editorial-gallery-curated-archive .editorial-spread { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.editorial-work .editorial-gallery-curated-archive .editorial-project-image { aspect-ratio: 16 / 9; }
+.editorial-work .editorial-gallery-curated-archive .editorial-cell-feature .editorial-project-image { aspect-ratio: var(--editorial-aspect); }
+@media (min-width: 640px) {
+  .editorial-work .editorial-gallery-curated-grid .editorial-project-image { aspect-ratio: 4 / 3; }
+  .editorial-work .editorial-gallery-curated-grid .editorial-cell-feature .editorial-project-image { aspect-ratio: var(--editorial-feature-aspect); }
+  .editorial-work .editorial-gallery-curated-archive .editorial-cell-feature { grid-column: auto; }
+}
+@media (min-width: 1024px) {
+  .editorial-work .editorial-gallery-curated-grid .editorial-spread,
+  .editorial-work .editorial-gallery-curated-archive .editorial-spread { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .editorial-work .editorial-gallery-curated-grid .editorial-cell,
+  .editorial-work .editorial-gallery-curated-archive .editorial-cell {
+    grid-column: var(--editorial-column) / span var(--editorial-columns);
+    grid-row: var(--editorial-row) / span var(--editorial-rows);
+  }
+  .editorial-work .editorial-gallery-curated-grid .editorial-cell-feature { align-self: stretch; }
+  .editorial-work .editorial-gallery-curated-grid .editorial-cell-feature .editorial-project-link { height: 100%; }
+  .editorial-work .editorial-gallery-curated-grid .editorial-cell-feature .editorial-project-image { flex: 1; min-height: 0; }
+  .editorial-work .editorial-gallery-curated-archive .editorial-cell-feature { align-self: start; }
+  .editorial-work .editorial-gallery-curated-archive .editorial-cell-feature .editorial-project-link { height: auto; }
+  .editorial-work .editorial-gallery-curated-archive .editorial-cell-feature .editorial-project-image { flex: none; }
+}

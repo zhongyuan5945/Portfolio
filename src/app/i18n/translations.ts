@@ -35,9 +35,9 @@ export const translations = {
       zh: '巴黎平面设计师'
     },
     description: {
-      fr: 'Design graphique, narration visuelle et création multimédia',
-      en: 'Graphic design, visual storytelling and multimedia creation',
-      zh: '平面设计、视觉叙事与多媒体创作'
+      fr: 'Design graphique, narration visuelle, animation et création multimédia.',
+      en: 'Graphic design, visual storytelling, animation and multimedia creation.',
+      zh: '平面设计、视觉叙事、动画及多媒体创作。'
     }
   },
 categories: {
@@ -72,9 +72,9 @@ categories: {
         zh: '游戏世界'
       },
       description: {
-        fr: 'Pixel art, sprites de personnages et esthétique rétro', // 对应 projects.ts 的法语内容描述
-        en: 'Pixel art, character sprites and retro aesthetics',
-        zh: '像素艺术、角色精灵与复古美学'
+        fr: 'Création ludique, pixel art et esthétique rétro',
+        en: 'Game creation, pixel art and retro aesthetics',
+        zh: '游戏创作、像素艺术与复古美学'
       }
     },
     'creations-video': {
@@ -109,7 +109,12 @@ categories: {
     browseCategories: { fr: 'Explorer les catégories', en: 'Browse categories', zh: '浏览作品分类' },
     independentProjects: { fr: 'Projets indépendants', en: 'Individual projects', zh: '独立项目' },
     animation: { fr: 'Animation', en: 'Animation', zh: '动画' },
+    print: { fr: 'Impression', en: 'Print', zh: '印刷设计' },
     drawingAndComics: { fr: 'Dessin, illustration et bande dessinée', en: 'Drawing, illustration and comics', zh: '绘画、插画与漫画' },
+    drawings: { fr: 'Dessins', en: 'Drawings', zh: '绘画' },
+    illustrations: { fr: 'Illustrations', en: 'Illustrations', zh: '插画' },
+    comics: { fr: 'Bande dessinée', en: 'Comics', zh: '漫画' },
+    photography: { fr: 'Photos', en: 'Photos', zh: '摄影' },
     works: { fr: 'œuvres', en: 'works', zh: '件作品' },
     shops: { fr: 'commerces', en: 'shops', zh: '家店铺' },
     series: { fr: 'séries', en: 'series', zh: '个系列' },
@@ -118,6 +123,15 @@ categories: {
     videoUnavailable: { fr: 'Cette vidéo est indisponible.', en: 'This video is unavailable.', zh: '此视频暂时无法播放。' }
   },
   work: {
+    designer: { fr: 'Designer', en: 'Designer', zh: '设计师' },
+    location: { fr: 'Lieu', en: 'Location', zh: '项目地点' },
+    fields: { fr: 'Domaines', en: 'Fields', zh: '设计领域' },
+    date: { fr: 'Date', en: 'Date', zh: '日期' },
+    type: { fr: 'Type', en: 'Type', zh: '项目类型' },
+    credits: { fr: 'Crédits', en: 'Credits', zh: '制作人员' },
+    instagramPosts: { fr: 'Publications Instagram', en: 'Instagram Posts', zh: 'Instagram 发布内容' },
+    openInstagramPost: { fr: 'Voir la publication Instagram', en: 'View Instagram post', zh: '查看 Instagram 原帖' },
+    instagramUnavailable: { fr: 'La publication intégrée est indisponible. Consultez la publication originale.', en: 'The embedded post is unavailable. View the original post.', zh: '嵌入内容暂时无法加载，可访问原帖查看。' },
     title: {
       fr: 'Travaux',
       en: 'Work',
@@ -161,6 +175,13 @@ categories: {
       zh: '类别'
     }
   },
+  credits: {
+    client: { fr: 'Client', en: 'Client', zh: '客户' },
+    productionStudio: { fr: 'Studio de production', en: 'Production Studio', zh: '制作工作室' },
+    graphicDesign: { fr: 'Design graphique', en: 'Graphic Design', zh: '平面设计' },
+    animation: { fr: 'Animation', en: 'Animation', zh: '动画制作' },
+    colorAssistants: { fr: 'Assistants à la mise en couleur', en: 'Color Assistants', zh: '上色助理' }
+  },
   videoReferences: {
     title: {
       fr: 'Créations Vidéos',
@@ -187,24 +208,24 @@ categories: {
       zh: '关于'
     },
     bio1: {
-      fr: 'ZHONG Yuan est un graphiste basé à Paris, spécialisé en design graphique, narration visuelle et création multimédia.',
-      en: 'ZHONG Yuan is a graphic designer based in Paris, specializing in graphic design, visual storytelling and multimedia creation.',
-      zh: 'ZHONG Yuan 是一位驻巴黎的平面设计师，专注于平面设计、视觉叙事和多媒体创作。'
+      fr: 'ZHONG Yuan est un graphiste basé à Paris, spécialisé en design graphique, narration visuelle, animation et création multimédia.',
+      en: 'ZHONG Yuan is a graphic designer based in Paris, specializing in graphic design, visual storytelling, animation and multimedia creation.',
+      zh: '钟源是一位常驻巴黎的平面设计师，专注于平面设计、视觉叙事、动画及多媒体创作。'
     },
     bio2: {
-      fr: 'Travaille sur des projets mêlant identité visuelle, édition, illustration, vidéo et supports imprimés. Intérêt particulier pour les systèmes graphiques, les images expérimentales et les formes hybrides entre design et culture visuelle.',
-      en: 'Works on projects combining visual identity, editorial, illustration, video and print materials. Particular interest in graphic systems, experimental imagery and hybrid forms between design and visual culture.',
-      zh: '从事结合视觉识别、编辑、插画、视频和印刷材料的项目。对图形系统、实验性图像以及设计与视觉文化之间的混合形式特别感兴趣。'
+      fr: 'Il travaille sur des projets mêlant identité visuelle, design éditorial, illustration, animation, vidéo et supports imprimés. Il s\'intéresse particulièrement aux systèmes graphiques, aux images expérimentales et aux formes hybrides entre design et culture visuelle.',
+      en: 'He works on projects combining visual identity, editorial design, illustration, animation, video and print media. His particular interests include graphic systems, experimental imagery and hybrid forms of expression at the intersection of design and visual culture.',
+      zh: '他的创作涵盖视觉识别、编辑设计、插画、动画、视频及印刷设计等领域，尤其关注图形系统、实验性图像，以及设计与视觉文化交汇中的混合表达形式。'
     },
     bio3: {
       fr: 'Diplômé de GOBELINS avec un Mastère Spécialisé en Design d\'Expérience Interactive et Ludique, et du Lycée Jacques Prévert avec un Diplôme Supérieur des Arts Appliqués (DSAA) en Design Graphique et Narration Multimédia.',
-      en: 'Graduate from GOBELINS with a Specialized Master\'s in Interactive and Playful Experience Design, and from Lycée Jacques Prévert with a Higher Diploma in Applied Arts (DSAA) in Graphic Design and Multimedia Storytelling.',
-      zh: '毕业于 GOBELINS，获得交互式和趣味性体验设计专业硕士学位，以及 Lycée Jacques Prévert 的应用艺术高级文凭（DSAA），专攻平面设计和多媒体叙事。'
+      en: 'He graduated from GOBELINS with a Specialized Master\'s in Interactive and Playful Experience Design, and from Lycée Jacques Prévert with a Higher Diploma in Applied Arts (DSAA) in Graphic Design and Multimedia Storytelling.',
+      zh: '毕业于法国 GOBELINS 高等艺术学院，获得交互与游戏体验设计专业硕士学位，并于 Lycée Jacques Prévert 获得平面设计与多媒体叙事方向的高等应用艺术文凭（DSAA）。'
     },
     bio4: {
-      fr: 'Expérience de travail avec des studios de design, agences de branding, et projets culturels à Paris et Hangzhou.',
-      en: 'Work experience with design studios, branding agencies, and cultural projects in Paris and Hangzhou.',
-      zh: '曾在巴黎和杭州的设计工作室、品牌代理机构和文化项目工作。'
+      fr: 'Il a collaboré avec des studios de design et des agences de branding, et participé à des projets culturels à Paris et à Hangzhou.',
+      en: 'He has collaborated with design studios and branding agencies, and contributed to cultural projects in Paris and Hangzhou.',
+      zh: '曾与巴黎及杭州的设计工作室、品牌设计机构合作，并参与多个文化项目。'
     },
     skillsTitle: {
       fr: 'Compétences & Outils',
@@ -300,4 +321,11 @@ export function t(key: string, lang: Language): string {
   }
 
   return value[lang] || value.en || key;
+}
+
+export function formatProjectDate(date: string, language: Language): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Intl.DateTimeFormat({ fr: 'fr-FR', en: 'en-US', zh: 'zh-CN' }[language], {
+    year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'
+  }).format(new Date(Date.UTC(year, month - 1, day)));
 }

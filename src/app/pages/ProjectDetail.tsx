@@ -1,12 +1,17 @@
 import { useParams, Link, useLocation, useSearchParams } from 'react-router';
-import { getProjectById, getProjectImagePlaceholders, getProjectImages, getProjectsByCategory, getPhotoSeries, getProjectVideos, type Project } from '../data/projects';
+import { getProjectById, getProjectImagePlaceholders, getProjectImages, getProjectsByCategory, getAnimationProjects, getPhotoSeries, getProjectVideos, getProjectTitle, getProjectType, getCaseStudyImages, type Project } from '../data/projects';
 import { getProjectThumbnail } from '../data/portfolio';
 import { getThumbnailUrl } from '../data/media';
+import { dessinImageMetadata } from '../data/projectImageData';
 import { VideoPlayer } from '../components/VideoPlayer';
+import { LoopVideo } from '../components/LoopVideo';
+import { InstagramPosts } from '../components/InstagramPosts';
+import { LinkedCreditText, ProjectCredits } from '../components/ProjectCredits';
+import { ProjectCaseStudy } from '../components/ProjectCaseStudy';
 import { PortfolioReturnLink } from '../components/PortfolioReturnLink';
 import { NotFound } from './NotFound';
 import { useLanguage } from '../contexts/LanguageContext';
-import { t } from '../i18n/translations';
+import { formatProjectDate, t } from '../i18n/translations';
 import { ArrowLeft } from 'lucide-react';
 import { ImageWithFallback } from '../components/figma/ImageWithFallback';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,10 +41,10 @@ function ProjectDetailContent({ project }: { project: Project }) {
   const heroPlaceholder = placeholderImages[0];
 
   // Map project fields to local variables with safe defaults
-  const projectTitle = project.title ?? '';
+  const projectTitle = getProjectTitle(project, language);
   const projectAuthor = project.director ?? project.author ?? project.client ?? '';
   const projectYear = project.year ?? '';
-  const projectType = project.type ?? '';
+  const projectType = getProjectType(project, language);
   const projectSize = project.size ?? '';
   const projectDescription = project.description ?? { fr: '', en: '', zh: '' };
 
@@ -97,11 +102,13 @@ function ProjectDetailContent({ project }: { project: Project }) {
 
   // Lightbox slides: when a shop is selected, scope to that shop only;
   // otherwise fall back to the standard project images.
-  const slides = isDessin
+  const slides = project.caseStudy
+    ? getCaseStudyImages(project).map((image) => ({ src: image.fullSizeSrc ?? image.src, alt: image.alt[language], width: image.width, height: image.height }))
+    : isDessin
     ? dessinSubcategories.flatMap((group, groupIndex) =>
         group.images.map((url, imageIndex) => ({
           src: url,
-          alt: `${projectTitle} - ${group.name} ${imageIndex + 1}`
+          alt: dessinImageMetadata[url]?.title ?? `${projectTitle} - ${group.name} ${imageIndex + 1}`
         }))
       )
     : selectedShop
@@ -116,8 +123,9 @@ function ProjectDetailContent({ project }: { project: Project }) {
 
   // Determine back path
   const isPhotoSeries = project.subcategory === 'photo';
-  const backPath = isPhotoSeries ? '/work/arts-visuels/photo' : `/work/${project.category}`;
-  const backLabel = isPhotoSeries ? 'Photo' : categoryName;
+  const isAnimation = project.category === 'projets-graphiques' && project.subcategory === 'animation';
+  const backPath = isPhotoSeries ? '/work/arts-visuels/photo' : isAnimation ? '/work/projets-graphiques/animation' : `/work/${project.category}`;
+  const backLabel = isPhotoSeries ? 'Photo' : isAnimation ? `${categoryName} / ${t('portfolio.animation', language)}` : categoryName;
 
   return (
     <div className="min-h-screen bg-[#f2f2f2]">
@@ -138,6 +146,27 @@ function ProjectDetailContent({ project }: { project: Project }) {
       </section>
 
       {/* Project Hero */}
+      {project.coverVideo || project.caseStudy ? (
+        <section className="px-8 md:px-12 pb-20">
+          <div className="max-w-[1600px] mx-auto">
+            <header className="mb-10 md:mb-14">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl tracking-tight leading-tight mb-6">{projectTitle}</h1>
+              {project.caseStudy && <p className="text-lg md:text-xl text-black/60 mb-6">{projectType}</p>}
+              <dl className="flex flex-wrap gap-x-12 gap-y-6 text-sm">
+                {project.date && <div>
+                  <dt className="text-xs uppercase tracking-[0.15em] text-black/50 mb-2">{t('work.date', language)}</dt>
+                  <dd><time dateTime={project.date}>{formatProjectDate(project.date, language)}</time></dd>
+                </div>}
+                <div>
+                  <dt className="text-xs uppercase tracking-[0.15em] text-black/50 mb-2">{t('work.category', language)}</dt>
+                  <dd>{categoryName} / {project.subcategory === 'animation' ? t('portfolio.animation', language) : project.subcategory === 'print' ? t('portfolio.print', language) : projectType}</dd>
+                </div>
+              </dl>
+            </header>
+            {project.coverVideo && <LoopVideo video={project.coverVideo} title={projectTitle} className="w-full" interactive />}
+          </div>
+        </section>
+      ) : (
       <section className="px-8 md:px-12 pb-20">
         <div className="max-w-[1600px] mx-auto">
           <div className="relative overflow-hidden rounded-[2rem] bg-black/10">
@@ -204,17 +233,44 @@ function ProjectDetailContent({ project }: { project: Project }) {
           </div>
         </div>
       </section>
+      )}
 
       {/* Project Description (moved below hero) */}
       <section className="px-8 md:px-12 pb-12">
         <div className="max-w-[1600px] mx-auto">
-          <div className="max-w-3xl border-l-2 border-black/20 pl-6 md:pl-8">
+          <div className={project.coverVideo || project.caseStudy ? 'max-w-3xl' : 'max-w-3xl border-l-2 border-black/20 pl-6 md:pl-8'}>
             <p className="text-base sm:text-lg md:text-xl leading-8 md:leading-9 tracking-wide font-light whitespace-pre-line text-black/85">
-              {projectDescription[language]}
+              {project.credits ? <LinkedCreditText text={projectDescription[language]} credits={project.credits} /> : projectDescription[language]}
             </p>
+            {project.caseStudy && <dl className="grid sm:grid-cols-2 gap-x-12 gap-y-6 mt-10 text-sm">
+              <div><dt className="text-black/50 mb-2">{t('work.client', language)}</dt><dd>{project.client}</dd></div>
+              <div><dt className="text-black/50 mb-2">{t('work.designer', language)}</dt><dd>{project.author}</dd></div>
+              <div><dt className="text-black/50 mb-2">{t('work.location', language)}</dt><dd>{project.location}</dd></div>
+              <div className="sm:col-span-2"><dt className="text-black/50 mb-2">{t('work.fields', language)}</dt><dd>{project.caseStudy.fields[language]}</dd></div>
+            </dl>}
+            {project.coverVideo && <dl className="grid sm:grid-cols-2 gap-8 mt-10">
+              {project.role && <div>
+                <dt className="text-xs uppercase tracking-[0.15em] text-black/50 mb-2">{t('work.role', language)}</dt>
+                <dd className="text-base md:text-lg">{project.role[language]}</dd>
+              </div>}
+              <div>
+                <dt className="text-xs uppercase tracking-[0.15em] text-black/50 mb-2">{t('work.type', language)}</dt>
+                <dd className="text-base md:text-lg">{projectType}</dd>
+              </div>
+            </dl>}
           </div>
         </div>
       </section>
+
+      {project.caseStudy && <ProjectCaseStudy projectId={project.id} study={project.caseStudy}
+        onOpen={(index) => { setLightboxIndex(index); setLightboxOpen(true); }} />}
+
+      {project.credits && <section className="px-8 md:px-12 pt-8 pb-20" aria-labelledby="project-credits-title">
+        <div className="max-w-[1600px] mx-auto">
+          <h2 id="project-credits-title" className="text-2xl md:text-3xl tracking-tight mb-8">{t('work.credits', language)}</h2>
+          <ProjectCredits credits={project.credits} />
+        </div>
+      </section>}
 
       {projectVideos.filter((video) => video.placement === 'before-gallery').map((video) => (
         <section key={video.src} className="px-8 md:px-12 pb-20">
@@ -360,7 +416,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
                       >
                         <ImageWithFallback
                           src={url}
-                          alt={`${group.name} - ${index + 1}`}
+                          alt={dessinImageMetadata[url]?.title ?? `${group.name} - ${index + 1}`}
                           className="w-full h-auto object-cover transition-transform duration-300 hover:scale-105"
                           loading="lazy"
                         />
@@ -375,7 +431,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
       )}
 
       {/* Gallery Section */}
-      {!hasShops && !isDessin && (
+      {!hasShops && !isDessin && !project.coverVideo && !project.caseStudy && (
       <section className="px-8 md:px-12 pb-32">
         <div className="max-w-[1600px] mx-auto">
           {/* Editorial Layout (1-8 images) */}
@@ -503,6 +559,8 @@ function ProjectDetailContent({ project }: { project: Project }) {
         </section>
       ))}
 
+      {project.instagramPosts?.length ? <InstagramPosts posts={project.instagramPosts} /> : null}
+
       {/* Navigation */}
       <section className="px-8 md:px-12 pb-32">
         <div className="max-w-[1600px] mx-auto">
@@ -522,10 +580,10 @@ function ProjectDetailContent({ project }: { project: Project }) {
 
           {/* Previous/Next Projects */}
           {(() => {
-            // Get all projects in the same category/subcategory, sorted newest→oldest
+            // Animation navigation follows the same curated selection as its cards.
             const allProjects = isPhotoSeries
               ? getPhotoSeries()
-              : getProjectsByCategory(project.category);
+              : isAnimation ? getAnimationProjects() : getProjectsByCategory(project.category);
 
             const currentIndex = allProjects.findIndex((p) => p.id === project.id);
             const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
@@ -543,12 +601,13 @@ function ProjectDetailContent({ project }: { project: Project }) {
                       <div className="relative aspect-[4/3] bg-white overflow-hidden mb-4">
                         <ImageWithFallback
                           src={getProjectThumbnail(prevProject)}
-                          alt={prevProject.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          placeholderSrc={prevProject.thumbnailFallbackImage}
+                          alt={getProjectTitle(prevProject, language)}
+                          className={`w-full h-full ${/\.gif(?:[?#]|$)/i.test(getProjectThumbnail(prevProject)) ? 'object-contain' : 'object-cover'} transition-transform duration-700 group-hover:scale-105`}
                         />
                       </div>
                       <h3 className="text-xl md:text-2xl tracking-tight group-hover:opacity-60 transition-opacity">
-                        {prevProject.title}
+                        {getProjectTitle(prevProject, language)}
                       </h3>
                     </Link>
                   ) : (
@@ -572,12 +631,13 @@ function ProjectDetailContent({ project }: { project: Project }) {
                       <div className="relative aspect-[4/3] bg-white overflow-hidden mb-4">
                         <ImageWithFallback
                           src={getProjectThumbnail(nextProject)}
-                          alt={nextProject.title}
-                          className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                          placeholderSrc={nextProject.thumbnailFallbackImage}
+                          alt={getProjectTitle(nextProject, language)}
+                          className={`w-full h-full ${/\.gif(?:[?#]|$)/i.test(getProjectThumbnail(nextProject)) ? 'object-contain' : 'object-cover'} transition-transform duration-700 group-hover:scale-105`}
                         />
                       </div>
                       <h3 className="text-xl md:text-2xl tracking-tight group-hover:opacity-60 transition-opacity text-right">
-                        {nextProject.title}
+                        {getProjectTitle(nextProject, language)}
                       </h3>
                     </Link>
                   ) : (

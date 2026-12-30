@@ -53,6 +53,26 @@ export function getFeaturedGalleryPlacement(index: number): EditorialPlacement {
   return photographicArchive[index % 4];
 }
 
+// Pack in DOM order without moving later cards into earlier gaps. A featured
+// ID changes its area, never its position in the ordered project list.
+export function getCuratedGalleryPlacements(entries: ProjectCardEntry[], featuredIds: string[], featureSpan = { columns: 2, rows: 2 }): EditorialPlacement[] {
+  const occupied = new Set<string>();
+  let cursor = 0;
+  return entries.map(entry => {
+    const { columns, rows } = featuredIds.includes(entry.id) ? featureSpan : { columns: 1, rows: 1 };
+    for (;; cursor++) {
+      const column = cursor % 4 + 1, row = Math.floor(cursor / 4) + 1;
+      if (column + columns > 5) continue;
+      const cells = Array.from({ length: rows }, (_, y) =>
+        Array.from({ length: columns }, (_, x) => `${column + x}:${row + y}`)).flat();
+      if (cells.some(cell => occupied.has(cell))) continue;
+      cells.forEach(cell => occupied.add(cell));
+      cursor++;
+      return { column, row, columns, rows };
+    }
+  });
+}
+
 export function getEditorialImageSize(entry: ProjectCardEntry): ImageSize {
   return dimensions[entry.thumbnail] ?? { width: 4, height: 3 };
 }

@@ -14,7 +14,12 @@ function add(url, kind, owner) {
   resources.get(url).owners.push(owner);
 }
 for (const project of data.projects) {
-  for (const url of project.images) add(url, 'image', project.id);
+  if (project.coverVideo) {
+    add(project.coverVideo.src, 'video-file', `${project.id}:cover`);
+    add(project.coverVideo.poster, 'image', `${project.id}:poster`);
+  }
+  const caseImages = new Map(data.getCaseStudyImages(project).map((image) => [image.src, image.fullSizeSrc ?? image.src]));
+  for (const url of project.images) add(caseImages.get(url) ?? url, 'image', project.id);
   for (const video of data.getProjectVideos(project)) {
     if (video.kind === 'file') add(video.src, 'video-file', project.id);
   }

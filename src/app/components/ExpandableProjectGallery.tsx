@@ -9,8 +9,9 @@ import {
   getGalleryVisibleCount, getNextGalleryVisibleCount, type HomepageGalleryConfig
 } from '../data/homepageGallery';
 import { EditorialProjectGrid, type GridIntroduction } from './EditorialProjectGrid';
+import type { HomepageCuration } from '../data/homepageCuration';
 
-export function ExpandableProjectGallery({ entries, category, groupId, label, numberOffset, introduction, config }: {
+export function ExpandableProjectGallery({ entries, category, groupId, label, numberOffset, introduction, config, curation }: {
   entries: ProjectCardEntry[];
   category: PortfolioCategory;
   groupId: string;
@@ -18,6 +19,7 @@ export function ExpandableProjectGallery({ entries, category, groupId, label, nu
   numberOffset: number;
   introduction?: GridIntroduction;
   config?: HomepageGalleryConfig;
+  curation?: HomepageCuration;
 }) {
   const { language } = useLanguage();
   const location = useLocation();
@@ -86,7 +88,8 @@ export function ExpandableProjectGallery({ entries, category, groupId, label, nu
       <div ref={gallery} id={galleryId}>
         <EditorialProjectGrid
           entries={entries.slice(0, visibleCount)} category={category} numberOffset={numberOffset}
-          introduction={introduction} layoutVariant={config?.layoutVariant}
+          introduction={introduction} layoutVariant={curation?.layoutVariant ?? config?.layoutVariant}
+          featuredProjectIds={curation?.featuredProjectIds} featureSpan={curation?.featureSpan}
           animationFrom={animationFrom.current}
         />
       </div>

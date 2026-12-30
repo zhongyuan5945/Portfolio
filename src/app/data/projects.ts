@@ -1,5 +1,34 @@
 export type Category = 'projets-graphiques' | 'arts-visuels' | 'univers-ludiques';
 
+export type LocalizedText = Record<'fr' | 'en' | 'zh', string>;
+
+export interface ProjectVideoCover {
+  src: string;
+  poster: string;
+  width: number;
+  height: number;
+}
+
+export interface ProjectCredit {
+  roleKey: string;
+  people: { name: string; url: string }[];
+}
+
+export interface ProjectCaseImage {
+  src: string;
+  alt: LocalizedText;
+  width: number;
+  height: number;
+  fullSizeSrc?: string;
+}
+
+export interface ProjectCaseSection {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  rows: { layout: 'single' | 'pair'; size: 'full' | 'medium' | 'small'; images: ProjectCaseImage[] }[];
+}
+
 export interface Shop {
   id: string;
   name: string;
@@ -31,9 +60,12 @@ export interface ProjectVideo {
 export interface Project {
   id: string;
   title: string;
+  localizedTitle?: LocalizedText;
   year: string;
+  date?: string;
   author?: string;
   type?: string;
+  localizedType?: LocalizedText;
   size?: string;
   client?: string;
   director?: string;
@@ -42,6 +74,13 @@ export interface Project {
   subcategory?: string;
   coverImage: string;
   thumbnailImage?: string;
+  coverVideo?: ProjectVideoCover;
+  thumbnailFallbackImage?: string;
+  featuredImages?: ProjectCaseImage[];
+  credits?: ProjectCredit[];
+  instagramPosts?: string[];
+  location?: string;
+  caseStudy?: { fields: LocalizedText; sections: ProjectCaseSection[] };
   imageCount: number;
   images?: string[];
   placeholderImages?: string[];
@@ -56,8 +95,11 @@ export interface Project {
   };
 }
 
-import { projectImageUrls, dessinSubcategoryImages } from './projectImageData';
+import { bonneAnnee2027, projectImageUrls, dessinSubcategoryImages } from './projectImageData';
 import { impressionShops } from './impressionShops';
+import { diorFall2027 } from './diorFall2027';
+import { isshinRamen } from './isshinRamen';
+import { translations } from '../i18n/translations';
 
 const placeholderBaseUrls = [
   'https://images.pexels.com/photos/2486168/pexels-photo-2486168.jpeg',
@@ -184,8 +226,12 @@ function shopYearKey(year: string | undefined): number {
   return match ? parseInt(match[0], 10) : 0;
 }
 
+export function getCaseStudyImages(project: Pick<Project, 'caseStudy'>): ProjectCaseImage[] {
+  return project.caseStudy?.sections.flatMap((section) => section.rows.flatMap((row) => row.images)) ?? [];
+}
+
 function createProject(project: Omit<Project, 'images' | 'placeholderImages'>): Project {
-  const actualImages = project.galleryGroups
+  const actualImages = project.caseStudy ? getCaseStudyImages(project).map((image) => image.src) : project.galleryGroups
     ? project.galleryGroups.flatMap((group) => group.images)
     : projectImageUrls[project.id];
   const sortedShops = project.shops
@@ -222,6 +268,8 @@ function createProject(project: Omit<Project, 'images' | 'placeholderImages'>): 
 
 const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
   // Projets graphiques
+  isshinRamen,
+  diorFall2027,
   {
     id: 'dior-night-in-color',
     title: 'Christian Dior’s Night in Color',
@@ -250,13 +298,15 @@ const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
   },
   {
     id: 'impression',
-    title: 'Impression',
+    title: 'Bonprint',
     year: '2024-2026',
     author: 'CX design - Yuan ZHONG',
     type: 'Print',
     category: 'projets-graphiques',
+    subcategory: 'print',
     imageCount: 36,
     coverImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/NAMIYA%20RAMEN%20a4%208p.png',
+    thumbnailImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/tutu%20a4%201.png',
     description: {
       fr: 'Entre 2024 et 2026, collaboration avec l’agence Bonprint – CX Design sur la conception et la production de supports imprimés destinés à des commerces et entreprises à travers la France.\n\nLes réalisations couvrent une large variété de supports : menus, flyers publicitaires, cartes de visite, affiches, autocollants, enseignes, lettrages adhésifs et autres éléments de communication visuelle. Le projet implique l’ensemble du processus graphique, de la mise en page à la préparation des fichiers pour l’impression et la fabrication.',
   
@@ -505,12 +555,13 @@ const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
   {
     id: 'dessin',
     title: 'Dessins',
-    year: '2017-2026',
+    year: '2017-2027',
     author: 'Yuan ZHONG',
     type: 'Dessins',
     category: 'arts-visuels',
     imageCount: 67,
-    coverImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dessin/tree.png',
+    coverImage: bonneAnnee2027.src,
+    thumbnailImage: bonneAnnee2027.src,
     galleryGroups: [
       'Bonne Année',
       'Paysages',
@@ -765,7 +816,10 @@ const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
     year: '2019',
     author: 'Yuan ZHONG',
     type: 'Vidéo interactive',
-    category: 'univers-ludiques',
+    category: 'projets-graphiques',
+    subcategory: 'animation',
+    thumbnailImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/start.gif',
+    thumbnailFallbackImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/affiche_c-01.png',
     imageCount: 16,
     coverImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/1test.gif',
     videoUrl: 'https://www.youtube.com/embed/Jz6f4C0AwOM?si=zMz7KGZiIlGbbZZY',
@@ -836,7 +890,8 @@ const projectsData: Array<Omit<Project, 'images' | 'placeholderImages'>> = [
     year: '2020',
     author: 'Arthur COUSSEAU - David BERREBI - Pierre BOUVY - Raphaël LEVACHER - Yuan ZHONG',
     type: 'Jeu vidéo',
-    category: 'univers-ludiques',
+    category: 'projets-graphiques',
+    subcategory: 'animation',
     imageCount: 28,
     coverImage: 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dance Battle/DB_CNC1.0_页面_01.png',
     description: {
@@ -889,11 +944,7 @@ export const categoryInfo = {
   },
   'univers-ludiques': {
     title: { fr: 'Univers ludiques', en: 'Game Worlds', zh: '游戏世界' },
-    description: {
-      fr: 'Pixel art, sprites de personnages et esthétique rétro',
-      en: 'Pixel art, character sprites and retro aesthetics',
-      zh: '像素艺术、角色精灵与复古美学'
-    },
+    description: translations.categories['univers-ludiques'].description,
     coverImage: 'https://images.unsplash.com/photo-1605106325682-3482f7c1c9c4?w=1600'
   }
 };
@@ -916,17 +967,48 @@ function latestYear(year: string | undefined): number {
 }
 
 function byYearDesc(a: Project, b: Project): number {
-  return latestYear(b.year) - latestYear(a.year);
+  return latestYear(b.year) - latestYear(a.year) || (b.date ?? '').localeCompare(a.date ?? '');
+}
+
+// Editorial order is independent of production dates. Unlisted animations sit
+// after Dry, while Dance Battle always closes the selection.
+export const animationCuration = {
+  first: ['dior-fall-2027', 'dior-night-in-color', 'dry'],
+  last: 'dance-battle'
+};
+
+function sortCategoryProjects(items: Project[]): Project[] {
+  const sorted = items.sort(byYearDesc);
+  const isAnimation = (project: Project) => project.category === 'projets-graphiques' && project.subcategory === 'animation';
+  const rank = (project: Project) => {
+    if (project.id === animationCuration.last) return Number.MAX_SAFE_INTEGER;
+    const index = animationCuration.first.indexOf(project.id);
+    return index < 0 ? animationCuration.first.length : index;
+  };
+  const animations = sorted.filter(isAnimation).sort((a, b) => rank(a) - rank(b) || byYearDesc(a, b));
+  let animationIndex = 0;
+  // Only animation slots change; every other project's date order is retained.
+  return sorted.map((project) => isAnimation(project) ? animations[animationIndex++] : project);
+}
+
+export function getProjectTitle(project: Project, language: keyof LocalizedText): string {
+  return project.localizedTitle?.[language] ?? project.title;
+}
+
+export function getProjectType(project: Project, language: keyof LocalizedText): string {
+  return project.localizedType?.[language] ?? project.type ?? '';
 }
 
 export function getProjectsByCategory(category: Category): Project[] {
-  return projects
-    .filter((p) => p.category === category && p.subcategory !== 'photo')
-    .sort(byYearDesc);
+  return getAllProjectsByCategory(category).filter((project) => project.subcategory !== 'photo');
 }
 
 export function getAllProjectsByCategory(category: Category): Project[] {
-  return projects.filter((project) => project.category === category).sort(byYearDesc);
+  return sortCategoryProjects(projects.filter((project) => project.category === category));
+}
+
+export function getAnimationProjects(): Project[] {
+  return getAllProjectsByCategory('projets-graphiques').filter((project) => project.subcategory === 'animation');
 }
 
 export function getProjectVideos(project: Project): ProjectVideo[] {

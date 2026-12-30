@@ -10,6 +10,7 @@ const source = await loadSource(`
   import { createMemoryRouter, RouterProvider } from 'react-router';
   import { LanguageProvider } from './src/app/contexts/LanguageContext';
   import { Home } from './src/app/pages/Home';
+  import { HomeHero } from './src/app/components/HomeHero';
   import { ProjectDetail } from './src/app/pages/ProjectDetail';
   import { VideoProjectDetail } from './src/app/pages/VideoProjectDetail';
   import { VideoReferences } from './src/app/pages/VideoReferences';
@@ -28,6 +29,9 @@ const source = await loadSource(`
   export * from './src/app/i18n/translations';
   export * from './src/app/data/editorialLayout';
   export * from './src/app/data/homepageGallery';
+  export * from './src/app/data/homepageCuration';
+  export * from './src/app/data/visualArtsCategory';
+  export * from './src/app/data/homeHero';
   export * from './src/app/data/videoTitles';
   export * from './src/app/data/resume';
   export * from './src/app/data/contact';
@@ -37,6 +41,7 @@ const source = await loadSource(`
     const routes = [
       ['/', Home], ['/project/:id', ProjectDetail], ['/video-references/:id', VideoProjectDetail],
       ['/video-references', VideoReferences], ['/work/:category', CategoryWork],
+      ['/work/:category/:subcategory', CategoryWork],
       ['/work/arts-visuels/photo', PhotoSeries], ['/about', About], ['/contact', Contact]
     ].map(([path, Component]) => ({ path, element: <LanguageProvider><Component /></LanguageProvider> }));
     const target = new URL(url, 'https://portfolio.invalid');
@@ -53,6 +58,11 @@ const source = await loadSource(`
   export function renderPlayer(video, active) {
     return renderToStaticMarkup(<LanguageProvider><VideoPlayer video={video} title="Test video" active={active} /></LanguageProvider>);
   }
+  export function renderHero(config) {
+    const router = createMemoryRouter([{ path: '/', element: <LanguageProvider><HomeHero config={config} /></LanguageProvider> }]);
+    try { return renderToStaticMarkup(<RouterProvider router={router} />); }
+    finally { router.dispose(); }
+  }
   export function renderGallery(entries, config) {
     const router = createMemoryRouter([{ path: '/', element: <LanguageProvider>
       <ExpandableProjectGallery entries={entries} category="projets-graphiques" groupId="test" label="Test collection" numberOffset={0} config={config} />
@@ -60,9 +70,10 @@ const source = await loadSource(`
     try { return renderToStaticMarkup(<RouterProvider router={router} />); }
     finally { router.dispose(); }
   }
-  export function renderAddedEntries(entries, animationFrom, layoutVariant) {
+  export function renderAddedEntries(entries, animationFrom, layoutVariant, curation) {
     const router = createMemoryRouter([{ path: '/', element: <LanguageProvider>
-      <EditorialProjectGrid entries={entries} category="projets-graphiques" animationFrom={animationFrom} layoutVariant={layoutVariant} />
+      <EditorialProjectGrid entries={entries} category="projets-graphiques" animationFrom={animationFrom} layoutVariant={layoutVariant}
+        featuredProjectIds={curation?.featuredProjectIds} featureSpan={curation?.featureSpan} />
     </LanguageProvider> }]);
     try { return renderToStaticMarkup(<RouterProvider router={router} />); }
     finally { router.dispose(); }
@@ -76,6 +87,17 @@ console.error = (...args) => {
 };
 const escaped = (value) => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 
+const assertDeferredPlayers = (html, message) => {
+  const loops = [...html.matchAll(/<video\b[^>]*data-loop-video="([^"]+)"[^>]*>[\s\S]*?<\/video>/g)];
+  for (const [tag, src] of loops) {
+    assert.ok(source.projects.some((project) => project.coverVideo?.src === src), 'Unexpected autoplay video');
+    for (const attribute of ['autoplay', 'loop', 'muted', 'playsinline']) assert.ok(new RegExp(`${attribute}=""`, 'i').test(tag), `Loop is missing ${attribute}`);
+    assert.ok(tag.includes('preload="none"') && !/\ssrc=|\scontrols(?:=|\s|>)/i.test(tag), 'Loop loaded before entering the viewport');
+  }
+  const deferred = html.replace(/<video\b[^>]*data-loop-video="[^"]+"[^>]*>[\s\S]*?<\/video>/g, '');
+  assert.ok(!/<iframe|<video\b/.test(deferred), message);
+};
+
 try {
   const unique = (items, label) => assert.equal(new Set(items).size, items.length, `${label}: duplicate ID`);
   unique(source.projects.map((project) => project.id), 'Projects');
@@ -85,26 +107,182 @@ try {
   const defaultEntriesForColumns = (columns) => allGroups.flatMap((group) => group.entries.slice(0,
     group.homepageGallery ? source.getResponsiveGalleryConfig(group.homepageGallery, columns).initialVisibleCount : group.entries.length));
   const defaultEntries = defaultEntriesForColumns(4);
+  const thumbnailCount = (entries) => entries.reduce((count, entry) => count + (!entry.coverVideo && entry.featuredImages?.length > 1 ? entry.featuredImages.length : 1), 0);
   const fullyExpandedParams = new URLSearchParams();
   for (const group of allGroups.filter((group) => group.homepageGallery)) fullyExpandedParams.set(source.getGalleryCountKey(group.id), String(group.entries.length));
   const fullyExpandedUrl = `/?${fullyExpandedParams}`;
   unique(allEntries.map((entry) => entry.id), 'Homepage entries');
+
+  const heroHtml = source.renderHero(source.homeHero);
+  assert.equal(source.homeHero.media.src, source.bonneAnnee2027.src);
+  assert.equal(source.homeHero.to, '/project/dessin');
+  assert.equal((heroHtml.match(/<h1\b/g) ?? []).length, 1, 'Hero must have one primary name');
+  assert.equal((heroHtml.match(/<a\b/g) ?? []).length, 1, 'Hero needs one link without nested links');
+  assert.equal((heroHtml.match(/<img\b/g) ?? []).length, 1, 'Hero artwork was duplicated');
+  assert.equal((heroHtml.match(/class="home-hero-introduction"/g) ?? []).length, 1, 'Responsive hero duplicated the biography');
+  assert.ok(heroHtml.indexOf('</h1>') < heroHtml.indexOf('<a '), 'Mobile identity must precede the artwork link in reading order');
+  assert.ok(heroHtml.includes(`src="${source.bonneAnnee2027.src}"`) && !heroHtml.includes(`${source.bonneAnnee2027.src}?`), 'Hero GIF was transformed');
+  assert.ok(heroHtml.includes('width="1080" height="1080"') && heroHtml.includes('loading="eager"') && /fetchpriority="high"/i.test(heroHtml), 'Hero priority or intrinsic size is missing');
+  assert.ok(!heroHtml.includes('loading="lazy"') && !heroHtml.includes('home-hero-gradient'), 'Default hero should be eager and unmasked');
+  for (const key of ['title', 'subtitle', 'description']) assert.ok(heroHtml.includes(escaped(source.translations.home[key].fr)), `Hero lost original ${key}`);
+  for (const language of ['fr','en','zh']) assert.ok(source.homeHero.title[language] && source.homeHero.prompt[language] && source.homeHero.media.alt[language]);
+  const quietHero = source.renderHero({ ...source.homeHero, showTitle: false, showPrompt: false });
+  assert.ok(!quietHero.includes('home-hero-greeting') && !quietHero.includes('home-hero-artwork-title') && !quietHero.includes('home-hero-prompt'), 'Artwork switches left dangling text or ARIA references');
+  assert.ok(quietHero.includes('id="home-hero-name"'), 'Seasonal switches hid the permanent identity');
+  const shadedHero = source.renderHero({ ...source.homeHero, gradient: { ...source.homeHero.gradient, enabled: true } });
+  assert.ok(shadedHero.includes('home-hero-gradient') && shadedHero.includes('opacity:0.16'), 'Local gradient configuration is ignored');
+  const stillHero = source.renderHero({ ...source.homeHero, media: { ...source.homeHero.media, type: 'image', src: 'https://example.invalid/art.jpg', width: 1200, height: 900 } });
+  assert.ok(stillHero.includes('src="https://example.invalid/art.jpg"') && stillHero.includes('width="1200" height="900"'), 'Replacement artwork format is ignored');
+
+  const fall2027 = source.getProjectById('dior-fall-2027');
+  const animationIds = ['dior-fall-2027', 'dior-night-in-color', 'dry', 'dance-battle'];
+  const animationPath = '/work/projets-graphiques/animation';
+  const animationGroup = source.getPortfolioGroups('projets-graphiques').find((group) => group.id === 'animation');
+  assert.deepEqual(source.getAnimationProjects().map((project) => project.id), animationIds, 'Animation curation changed');
+  assert.deepEqual(animationGroup.entries.map((entry) => entry.id), animationIds, 'Homepage animation order differs');
+  assert.equal(animationGroup.browseTo, animationPath);
+  const animationHtml = source.render(animationPath);
+  const projectLinks = (html) => [...html.matchAll(/href="\/project\/([^"?#]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(projectLinks(animationHtml), animationIds, 'Animation route has missing/duplicate/out-of-order cards');
+  assert.deepEqual(projectLinks(source.render('/work/projets-graphiques')).filter((id) => animationIds.includes(id)), animationIds);
+  for (const id of ['dry', 'dance-battle']) {
+    const project = source.getProjectById(id);
+    assert.equal(project.category, 'projets-graphiques');
+    assert.equal(project.subcategory, 'animation');
+    assert.ok(!source.getAllProjectsByCategory('univers-ludiques').some((item) => item.id === id));
+    assert.ok(!source.getPortfolioGroups('univers-ludiques').some((group) => group.entries.some((entry) => entry.id === id)));
+    assert.ok(!projectLinks(source.render('/work/univers-ludiques')).includes(id));
+    const detail = source.render(`/project/${id}`);
+    assert.ok(detail.includes(`href="${animationPath}"`) && detail.includes('href="/#projets-graphiques"'), `${id}: category return path is stale`);
+    assert.ok(!detail.includes('href="/work/univers-ludiques"'));
+  }
+  const dry = source.getProjectById('dry');
+  assert.equal(dry.year, '2019');
+  assert.equal(source.getProjectById('dance-battle').year, '2020');
+  assert.equal(dry.thumbnailImage, 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/start.gif');
+  assert.equal(dry.thumbnailFallbackImage, 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/affiche_c-01.png');
+  assert.ok(animationHtml.includes(`src="${dry.thumbnailImage}"`), 'GIF source was transformed');
+  assert.notEqual(dry.coverImage, dry.thumbnailImage, 'Dry detail hero was replaced with its new thumbnail');
+  assert.ok(projectLinks(source.render('/project/dior-night-in-color')).includes('dry'));
+  assert.deepEqual(projectLinks(source.render('/project/dry')), ['dior-night-in-color', 'dance-battle']);
+  assert.deepEqual(projectLinks(source.render('/project/dance-battle')), ['dry'], 'Dance Battle must end the selection');
+  // An unlisted animation belongs between Dry and Dance Battle, even with a newer date.
+  source.projects.push({ ...dry, id: 'check-extra-animation', year: '2099' });
+  try {
+    assert.deepEqual(source.getAnimationProjects().map((project) => project.id), [...animationIds.slice(0, -1), 'check-extra-animation', 'dance-battle']);
+    assert.deepEqual(source.getPortfolioGroups('projets-graphiques').find((group) => group.id === 'animation').entries.map((entry) => entry.id), [...animationIds.slice(0, -1), 'check-extra-animation', 'dance-battle']);
+  } finally { source.projects.pop(); }
+  const isshin = source.getProjectById('isshin-ramen');
+  const bonprint = source.getProjectById('impression');
+  const printGroup = source.getPortfolioGroups('projets-graphiques').find((group) => group.id === 'impression');
+  assert.deepEqual(printGroup.entries.map((entry) => entry.id), ['isshin-ramen', 'impression'], 'Print must contain two independent projects in date order');
+  const featuredSources = [
+    'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/time_isshin.gif',
+    'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/isshin_A6_Flyer_1.png'
+  ];
+  assert.deepEqual(isshin.featuredImages.map((image) => image.src), featuredSources);
+  assert.equal(source.projects.filter((project) => project.featuredImages?.length).length, 1, 'Composite treatment leaked to other projects');
+  const printHtml = source.renderAddedEntries(printGroup.entries, undefined, 'compact-grid');
+  const featuredCard = printHtml.match(/<a\b[^>]*href="\/project\/isshin-ramen"[^>]*>([\s\S]*?)<\/a>/)?.[1];
+  assert.ok(featuredCard, 'Isshin project link is missing');
+  assert.equal((featuredCard.match(/<img\b/g) ?? []).length, 2, 'The same project must contain both homepage images');
+  assert.equal((featuredCard.match(/class="editorial-project-title"/g) ?? []).length, 1, 'Composite project repeats its title');
+  assert.equal((featuredCard.match(/class="editorial-project-meta"/g) ?? []).length, 1, 'Composite project repeats its subtitle/year');
+  assert.ok(featuredCard.includes(`src="${featuredSources[0]}"`) && !featuredCard.includes(`${featuredSources[0]}?`), 'Featured GIF was transformed');
+  assert.ok(featuredCard.includes('isshin_A6_Flyer_1.png?tr=') && featuredCard.includes('width="2000" height="1500"'), 'Mockup source or ratio is missing');
+  assert.equal((printHtml.match(/editorial-cell-composite/g) ?? []).length, 1, 'Bonprint must remain an ordinary card');
+
+  const artsGroups = source.getPortfolioGroups('arts-visuels');
+  assert.deepEqual(artsGroups.map(group => group.id), ['drawing-and-comics', 'photos']);
+  assert.deepEqual(artsGroups[0].entries.map(entry => entry.id), ['black-cat', 'dessin', 'jeu-societe', 'dry_bd', 'la-tour']);
+  assert.equal(artsGroups[0].titleKey, 'portfolio.drawingAndComics');
+  unique(artsGroups.flatMap(group => group.entries.map(entry => entry.id)), 'Visual arts groups');
+  assert.equal(artsGroups.reduce((total, group) => total + group.entries.length, 0), source.getAllProjectsByCategory('arts-visuels').length, 'Arts curation dropped a project');
+  const artsHtml = source.render('/work/arts-visuels');
+  const artsCategoryIds = ['dessin', 'black-cat', 'jeu-societe', 'dry_bd', 'la-tour'];
+  assert.deepEqual(source.getVisualArtsCategoryProjects().map(project => project.id), artsCategoryIds, 'Arts category manual order changed');
+  assert.deepEqual(projectLinks(artsHtml), artsCategoryIds, 'Arts category must contain the original five project cards');
+  assert.deepEqual([...artsHtml.matchAll(/href="(\/project\/[^"?#]+|\/work\/arts-visuels\/photo)"/g)].map(match => match[1]),
+    [...artsCategoryIds.map(id => `/project/${id}`), '/work/arts-visuels/photo'], 'Photos overview must follow the five project cards');
+  assert.equal((artsHtml.match(/<h3\b/g) ?? []).length, 6, 'The original project/Photos card structure was lost');
+  assert.ok(artsHtml.includes('grid md:grid-cols-2 gap-8 md:gap-12') && !artsHtml.includes('data-art-section') && !artsHtml.includes('editorial-gallery-controls'), 'Arts category must retain the original grid without homepage controls');
+  assert.ok(artsHtml.includes(`src="${source.bonneAnnee2027.src}"`) && artsHtml.includes('object-contain'), 'Restored Dessins card lost its original GIF');
+  for (const project of source.getPhotoSeries()) assert.ok(!projectLinks(artsHtml).includes(project.id), 'Photo series were flattened into the Arts overview');
+  const photosGroup = artsGroups[1];
+  const photoFeatures = ['photo-enfants-musee', 'photo-jardin'];
+  assert.deepEqual(photosGroup.entries.map(entry => entry.id), [...photoFeatures, ...source.getPhotoSeries().filter(project => !photoFeatures.includes(project.id)).map(project => project.id)], 'Photography archive order changed');
+  for (const group of allGroups) {
+    const config = group.homepageCuration;
+    if (!config) continue;
+    for (const columns of [1, 2, 4]) {
+      const count = group.homepageGallery ? source.getResponsiveGalleryConfig(group.homepageGallery, columns).initialVisibleCount : group.entries.length;
+      for (const id of config.featuredProjectIds ?? []) assert.ok(group.entries.slice(0, count).some(entry => entry.id === id), `${id}: featured work is hidden by default`);
+    }
+    const placements = source.getCuratedGalleryPlacements(group.entries, config.featuredProjectIds ?? [], config.featureSpan);
+    const occupied = new Set();
+    for (const placement of placements) {
+      assert.ok(placement.column > 0 && placement.column + placement.columns <= 5);
+      for (let y=placement.row; y<placement.row+placement.rows; y++) for (let x=placement.column; x<placement.column+placement.columns; x++) {
+        const key = `${x}:${y}`; assert.ok(!occupied.has(key), 'Curated projects overlap'); occupied.add(key);
+      }
+    }
+  }
+  for (const group of artsGroups) for (const language of ['fr', 'en', 'zh']) assert.notEqual(source.t(group.titleKey, language), group.titleKey, 'Missing visual arts label');
+  assert.equal(isshin.date, '2026-12-20');
+  assert.equal(bonprint.title, 'Bonprint');
+  assert.equal(bonprint.shops.length, 36, 'Bonprint shop galleries were lost');
+  assert.equal(isshin.imageCount, 12);
+  assert.equal(new Set(isshin.images).size, 12);
+  assert.equal(isshin.caseStudy.sections.length, 4);
+  assert.equal(isshin.thumbnailImage, 'https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/time_isshin.gif');
+  const caseImages = source.getCaseStudyImages(isshin);
+  assert.deepEqual(caseImages.map((image) => image.src), isshin.images);
+  for (const image of caseImages) {
+    assert.ok(!image.src.includes('?') && !bonprint.images.includes(image.src), 'Isshin sources changed or were mixed into Bonprint');
+    assert.ok(image.width > 0 && image.height > 0);
+    for (const language of ['fr', 'en', 'zh']) assert.ok(image.alt[language]);
+  }
+  const isshinHtml = source.render('/project/isshin-ramen');
+  assert.equal((isshinHtml.match(/data-case-image=/g) ?? []).length, 12);
+  assert.equal((isshinHtml.match(/data-case-section=/g) ?? []).length, 4);
+  assert.equal((isshinHtml.match(/src="https:\/\/ik.imagekit.io\/ZHONGyuan\/ZHONGyuan\/Impression\/time_isshin.gif"/g) ?? []).length, 1, 'Case-study opening visual was duplicated or transformed');
+  assert.ok(isshinHtml.includes('loading="eager"'), 'The opening GIF must load eagerly');
+  assert.equal(fall2027.date, '2026-12-12');
+  assert.equal(fall2027.year, '2026', 'Collection year must not replace the production date');
+  assert.equal(source.getPortfolioGroups('projets-graphiques').find((group) => group.id === 'animation').entries[0].id, fall2027.id);
+  assert.equal(fall2027.coverVideo.poster, `${fall2027.coverVideo.src}/ik-thumbnail.jpg`);
+  assert.equal(fall2027.credits.length, 5);
+  assert.deepEqual(fall2027.credits.at(-1).people.map((person) => person.name), [
+    '@paradinight', '@pierre_zenzius', '@syrae_siyu', '@lingbo23333', '@zhongyuan5945'
+  ]);
+  assert.equal(new Set(fall2027.instagramPosts).size, 3);
+  const fallHtml = source.render(`/project/${fall2027.id}`);
+  const publicationLinks = [...fallHtml.matchAll(/data-instagram-post="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(publicationLinks, fall2027.instagramPosts, 'Instagram publication order changed');
+  assert.ok(!fallHtml.includes('<script') && !fallHtml.includes('<iframe'), 'Instagram loaded during the initial render');
+  for (const [language, expectedDate] of [['fr', '12 décembre 2026'], ['en', 'December 12, 2026'], ['zh', '2026年12月12日']]) {
+    assert.equal(source.formatProjectDate(fall2027.date, language), expectedDate);
+    assert.ok(source.getProjectTitle(fall2027, language) && source.getProjectType(fall2027, language) && fall2027.role[language] && fall2027.description[language]);
+    for (const credit of fall2027.credits) assert.notEqual(source.t(credit.roleKey, language), credit.roleKey);
+    assert.notEqual(source.t('work.instagramPosts', language), 'work.instagramPosts');
+  }
+  for (const person of fall2027.credits.flatMap((credit) => credit.people)) {
+    assert.ok(fallHtml.includes(`href="${person.url}" target="_blank" rel="noopener noreferrer"`), `${person.name}: credit link is missing or unsafe`);
+  }
 
   for (const project of source.projects) {
     for (const language of ['fr', 'en', 'zh']) assert.equal(typeof project.description[language], 'string', `${project.id}: missing ${language}`);
     assert.equal(project.imageCount, project.images.length, `${project.id}: stale image count`);
     const html = source.render(`/project/${project.id}`);
     assert.ok(!html.includes('Page non trouvée'), `${project.id}: missing detail`);
-    assert.ok(!/<iframe|<video\b/.test(html), `${project.id}: player loaded without a click`);
+    assertDeferredPlayers(html, `${project.id}: player loaded without a click`);
     if (project.shops?.length) {
       unique(project.shops.map((shop) => shop.id), `${project.id} shops`);
-      assert.ok(source.getPortfolioGroups(project.category).some((group) => group.overviewTo === `/project/${project.id}`), `${project.id}: missing parent overview`);
+      assert.ok(allEntries.some((entry) => entry.to === `/project/${project.id}`), `${project.id}: missing project overview`);
       for (const shop of project.shops) {
         assert.ok(shop.images.length > 0, `${shop.id}: empty gallery`);
-        const entry = allEntries.find((entry) => entry.id === `${project.id}:${shop.id}`);
-        assert.ok(entry, `${shop.id}: missing homepage entry`);
-        assert.equal(new URL(entry.to, 'https://portfolio.invalid').searchParams.get('shop'), shop.id);
-        const shopHtml = source.render(entry.to);
+        const shopUrl = `/project/${project.id}?shop=${encodeURIComponent(shop.id)}`;
+        const shopHtml = source.render(shopUrl);
         assert.ok(shopHtml.includes('aria-expanded="true"'), `${shop.id}: deep link did not open the shop`);
         for (const image of shop.images) assert.ok(shopHtml.includes(escaped(image)), `${shop.id}: gallery image missing`);
       }
@@ -115,7 +293,13 @@ try {
   }
   for (const entry of allEntries) {
     assert.ok(entry.title && entry.thumbnail, `${entry.id}: missing card content`);
-    assert.ok(!/\.gif(?:\?|$)/i.test(entry.thumbnail), `${entry.id}: animated homepage thumbnail`);
+    if (entry.id === 'dessin') assert.equal(entry.thumbnail, source.bonneAnnee2027.src, 'Dessins must use the 2027 animated cover');
+    else if (entry.id === 'isshin-ramen') assert.equal(entry.thumbnail, isshin.thumbnailImage, 'Isshin must use its configured GIF cover');
+    else if (entry.id === 'dry') {
+      assert.equal(entry.thumbnail, dry.thumbnailImage);
+      assert.equal(entry.thumbnailFallback, dry.thumbnailFallbackImage);
+    }
+    else assert.ok(!/\.gif(?:\?|$)/i.test(entry.thumbnail), `${entry.id}: animated homepage thumbnail`);
     if (entry.kind === 'project') assert.ok(source.getProjectById(decodeURIComponent(entry.to.split('/').pop())), `${entry.id}: broken project link`);
     if (entry.kind === 'video') {
       const target = new URL(entry.to, 'https://portfolio.invalid');
@@ -148,25 +332,25 @@ try {
   const editorialVideoIds = (html) => [...html.matchAll(/href="\/video-references\/([^"?#]+)"/g)].map((match) => decodeURIComponent(match[1]));
   const homepageIds = (html) => [...html.matchAll(/data-project-id="([^"]+)"/g)].map((match) => match[1]);
   for (const [width, columns, videoCount, totalCount] of [
-    [320, 1, 2, 31], [390, 1, 2, 31], [639, 1, 2, 31],
-    [640, 2, 4, 37], [800, 2, 4, 37], [1023, 2, 4, 37],
-    [1024, 4, 8, 45], [1100, 4, 8, 45], [1440, 4, 8, 45]
+    [320, 1, 2, 19], [390, 1, 2, 19], [639, 1, 2, 19],
+    [640, 2, 4, 24], [800, 2, 4, 24], [1023, 2, 4, 24],
+    [1024, 4, 8, 29], [1100, 4, 8, 29], [1440, 4, 8, 29]
   ]) {
     const html = source.render('/', undefined, width);
     assert.deepEqual(editorialVideoIds(html), videos.slice(0, videoCount).map((video) => video.id), `Video default count at ${width}px is wrong`);
     assert.deepEqual(homepageIds(html), defaultEntriesForColumns(columns).map((entry) => escaped(entry.id)), `Default groups/order at ${width}px are wrong`);
     assert.equal(homepageIds(html).length, totalCount, `Total default count at ${width}px is wrong`);
-    assert.equal((html.match(/<img\b/g) ?? []).length, totalCount + 1, `Hidden thumbnails initialized at ${width}px`);
+    assert.equal((html.match(/<img\b/g) ?? []).length, thumbnailCount(defaultEntriesForColumns(columns)) + 1, `Hidden thumbnails initialized at ${width}px`);
     assert.deepEqual(homepageIds(source.render(fullyExpandedUrl, undefined, width)), allEntries.map((entry) => escaped(entry.id)), `Expanded gallery at ${width}px lost/repeated projects`);
     const videoSection = html.slice(html.indexOf('id="creations-video"'));
     assert.ok(videoSection.includes('editorial-project-title') && videoSection.includes('editorial-project-number'), 'Video title/number is missing');
     assert.ok(videoSection.includes('editorial-gallery-cinematic-grid') && !videoSection.includes('editorial-cell-feature'), 'Videos must use a compact thumbnail grid');
-    assert.ok(!/<iframe|<video\b/.test(html), 'Homepage initialized a video player');
+    assertDeferredPlayers(html, 'Homepage initialized an interactive video player');
   }
   for (const query of ['', 'videoStart=8', 'videoStart=invalid', 'videoStart=-2', 'videoStart=999999', 'videos=24', 'gallery_creations-video_all=1']) {
     const html = source.render(query ? `/?${query}` : '/');
     assert.deepEqual(editorialVideoIds(html), videos.slice(0, 8).map((video) => video.id));
-    assert.ok(!/<iframe|<video\b/.test(html), 'Homepage initialized a video player');
+    assertDeferredPlayers(html, 'Homepage initialized an interactive video player');
   }
   const originalVideoPage = source.render('/video-references');
   assert.deepEqual(videoIdsFromHtml(originalVideoPage), videos.map((video) => video.id));
@@ -189,9 +373,13 @@ try {
   assert.ok(initialHome.includes('editorial-work') && initialHome.includes('editorial-info'), 'Editorial layout or integrated introduction is missing');
   assert.ok(initialHome.includes('id="projets-graphiques-impression-heading"') && initialHome.includes('id="arts-visuels-photos-heading"'), 'Print/photo hierarchy missing');
   assert.equal((initialHome.match(/data-project-id=/g) ?? []).length, defaultEntries.length, 'Homepage default count is wrong');
-  assert.equal((initialHome.match(/<img\b/g) ?? []).length, defaultEntries.length + 1, 'Hidden homepage thumbnails were initialized');
-  assert.equal((initialHome.match(/loading="lazy"/g) ?? []).length, defaultEntries.length, 'Visible project thumbnails should load lazily');
+  assert.equal((initialHome.match(/<img\b/g) ?? []).length, thumbnailCount(defaultEntries) + 1, 'Hidden homepage thumbnails were initialized');
+  assert.equal((initialHome.match(/loading="lazy"/g) ?? []).length, thumbnailCount(defaultEntries), 'Project cards should remain lazy while the hero loads eagerly');
+  assert.ok(!initialHome.includes('bonne-annee-2027-title'), 'Independent New Year section remains');
+  assert.equal((initialHome.match(/class="home-hero-link"/g) ?? []).length, 1, 'Homepage has more than one hero');
   assert.ok(!initialHome.includes('editorial-cell-enter'), 'Initial render should not animate all projects');
+  assert.deepEqual([...initialHome.matchAll(/class="[^"]*editorial-cell-feature[^"]*" data-project-id="([^"]+)"/g)].map(match => match[1]),
+    ['dior-night-in-color', 'isshin-ramen', 'black-cat', 'photo-enfants-musee', 'photo-jardin', 'debond'], 'Homepage featured selection is wrong');
   const expandedHome = source.render(fullyExpandedUrl);
   assert.equal((expandedHome.match(/data-project-id=/g) ?? []).length, allEntries.length, 'Expanded homepage lost a project');
   for (const category of source.categoryOrder) {
@@ -229,14 +417,13 @@ try {
   // every state. This does not require a browser or download hidden images.
   const batchCases = [
     { width: 390, columns: 1, counts: {
-      impression: Array.from({ length: 18 }, (_, index) => (index + 1) * 2),
-      photos: [2, 4, 6, 8, 9], 'creations-video': [...Array.from({ length: 21 }, (_, index) => (index + 1) * 2), 43]
+      'independent-projects': [2, 12], games: [2, 5], photos: [2, 4, 6, 8, 9], 'creations-video': [...Array.from({ length: 21 }, (_, index) => (index + 1) * 2), 43]
     } },
     { width: 800, columns: 2, counts: {
-      impression: [4, 8, 12, 16, 20, 24, 28, 32, 36], photos: [4, 8, 9], 'creations-video': [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 43]
+      'independent-projects': [4, 12], games: [3, 5], photos: [2, 6, 9], 'creations-video': [4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 43]
     } },
     { width: 1440, columns: 4, counts: {
-      impression: [8, 16, 24, 32, 36], photos: [4, 8, 9], 'creations-video': [8, 16, 24, 32, 40, 43]
+      'independent-projects': [4, 12], games: [4, 5], photos: [2, 6, 9], 'creations-video': [8, 16, 24, 32, 40, 43]
     } }
   ];
   for (const { width, columns, counts } of batchCases) for (const [groupId, expectedCounts] of Object.entries(counts)) {
@@ -261,7 +448,7 @@ try {
       assert.equal(groupHtml.includes(`aria-label="${escaped(source.t('portfolio.showMore', 'fr'))} — `), visible < group.entries.length, `${groupId}: Show More final-batch state is wrong`);
       assert.equal(groupHtml.includes(`aria-label="${escaped(source.t('portfolio.showLess', 'fr'))} — `), visible > config.initialVisibleCount, `${groupId}: Show Less state is wrong`);
       for (const hidden of group.entries.slice(visible)) assert.ok(!html.includes(`data-project-id="${escaped(hidden.id)}"`), `${hidden.id}: hidden thumbnail was rendered`);
-      assert.ok(!/<iframe|<video\b/.test(html), 'Expanded homepage initialized video players');
+      assertDeferredPlayers(html, 'Expanded homepage initialized interactive video players');
       visible = source.getNextGalleryVisibleCount(visible, group.entries.length, config);
     }
     params = source.getGallerySearchParams(params, groupId, config.initialVisibleCount, config);
@@ -274,14 +461,14 @@ try {
       assert.ok(!html.includes('editorial-gallery-controls'), `${groupId}: unnecessary buttons for ${total} projects`);
       assert.equal(homepageIds(html).length, total);
     }
-    const firstExpandedCount = Math.min(group.entries.length, config.initialVisibleCount + config.loadMoreCount);
+    const firstExpandedCount = source.getNextGalleryVisibleCount(config.initialVisibleCount, group.entries.length, config);
     const animated = source.renderAddedEntries(group.entries.slice(0, firstExpandedCount), config.initialVisibleCount, config.layoutVariant);
     const animatedIds = [...animated.matchAll(/class="[^"]*editorial-cell-enter[^"]*" data-project-id="([^"]+)"/g)].map((match) => match[1]);
     assert.deepEqual(animatedIds, group.entries.slice(config.initialVisibleCount, firstExpandedCount).map((entry) => escaped(entry.id)), 'Existing projects replay their entry animation');
   }
   for (const width of [390, 800, 1440, 390]) {
     const html = source.render('/?visible_impression=10&visible_photos=6&visible_creations-video=10', undefined, width);
-    for (const [groupId, count] of [['impression', 10], ['photos', 6], ['creations-video', 10]]) {
+    for (const [groupId, count] of [['impression', 2], ['photos', 6], ['creations-video', 10]]) {
       assert.ok(html.includes(`data-gallery-id="${groupId}" data-visible-count="${count}"`), `${groupId}: resize to ${width}px removed expanded projects`);
     }
   }
@@ -351,7 +538,7 @@ try {
   for (const [language, fullName] of [
     ['fr', 'Diplôme Supérieur des Arts Appliqués'],
     ['en', 'Higher Diploma in Applied Arts'],
-    ['zh', '应用艺术高级文凭']
+    ['zh', '高等应用艺术文凭']
   ]) assert.ok(source.t('about.bio3', language).includes(fullName), `DSAA biography is incomplete in ${language}`);
   assert.ok(aboutHtml.includes(`href="${source.resumeDownload.path}" download="${source.resumeDownload.filename}" type="application/pdf"`), 'CV button does not download the original PDF directly');
   for (const language of ['fr', 'en', 'zh']) for (const key of ['about.downloadCv', 'about.cvFormat']) assert.notEqual(source.t(key, language), key, 'CV download is missing a translation');

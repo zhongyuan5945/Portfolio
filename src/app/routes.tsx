@@ -4,7 +4,6 @@ import { Home } from './pages/Home';
 import { Work } from './pages/Work';
 import { CategoryWork } from './pages/CategoryWork';
 import { PhotoSeries } from './pages/PhotoSeries';
-import { ProjectDetail } from './pages/ProjectDetail';
 import { VideoReferences } from './pages/VideoReferences';
 import { About } from './pages/About';
 import { Contact } from './pages/Contact';
@@ -18,8 +17,12 @@ export const router = createBrowserRouter([
       { index: true, Component: Home },
       { path: 'work', Component: Work },
       { path: 'work/:category', Component: CategoryWork },
+      { path: 'work/:category/:subcategory', Component: CategoryWork },
       { path: 'work/arts-visuels/photo', Component: PhotoSeries },
-      { path: 'project/:id', Component: ProjectDetail },
+      {
+        path: 'project/:id',
+        lazy: async () => ({ Component: (await import('./pages/ProjectDetail')).ProjectDetail })
+      },
       { path: 'video-references', Component: VideoReferences },
       {
         path: 'video-references/:id',

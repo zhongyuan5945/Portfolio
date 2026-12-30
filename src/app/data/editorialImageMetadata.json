@@ -1,4 +1,16 @@
 {
+  "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/start.gif": {
+    "width": 1280,
+    "height": 1280
+  },
+  "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/time_isshin.gif": {
+    "width": 1000,
+    "height": 1200
+  },
+  "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Impression/isshin_A6_Flyer_1.png": {
+    "width": 2000,
+    "height": 1500
+  },
   "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Affiche/no%20limit.png": {
     "width": 160,
     "height": 217
@@ -27,9 +39,17 @@
     "width": 160,
     "height": 160
   },
+  "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dessin/2027.gif": {
+    "width": 1080,
+    "height": 1080
+  },
   "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dior/film-noel-dior-2026-chomet.png": {
     "width": 1500,
     "height": 1873
+  },
+  "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dior/Dior%20Fall%202027%20Show.mp4/ik-thumbnail.jpg": {
+    "width": 720,
+    "height": 960
   },
   "https://ik.imagekit.io/ZHONGyuan/ZHONGyuan/Dry/affiche_c-01.png": {
     "width": 160,
