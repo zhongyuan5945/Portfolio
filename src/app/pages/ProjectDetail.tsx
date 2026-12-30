@@ -239,7 +239,7 @@ function ProjectDetailContent({ project }: { project: Project }) {
       <section className="px-8 md:px-12 pb-12">
         <div className="max-w-[1600px] mx-auto">
           <div className={project.coverVideo || project.caseStudy ? 'max-w-3xl' : 'max-w-3xl border-l-2 border-black/20 pl-6 md:pl-8'}>
-            <p className="text-base sm:text-lg md:text-xl leading-8 md:leading-9 tracking-wide font-light whitespace-pre-line text-black/85">
+            <p className="text-base sm:text-lg md:text-xl leading-8 md:leading-9 tracking-wide font-light whitespace-pre-line [overflow-wrap:anywhere] text-black/85">
               {project.credits ? <LinkedCreditText text={projectDescription[language]} credits={project.credits} /> : projectDescription[language]}
             </p>
             {project.caseStudy && <dl className="grid sm:grid-cols-2 gap-x-12 gap-y-6 mt-10 text-sm">

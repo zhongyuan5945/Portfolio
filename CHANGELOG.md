@@ -1,5 +1,17 @@
 # Changelog
 
+## [v2026.12.30+build.2] - 2026-12-30
+
+Portfolio — 2027 New Year Update, corrected production build. This retains the calendar release date and uses build metadata for the same-day correction; the previously pushed tag is preserved.
+
+### Fixed
+
+- Allowed long project-description URLs to wrap on narrow screens, removing horizontal overflow on the existing Dance Battle detail page at 320 pixels without changing project content.
+
+### Release
+
+- Includes all additions and changes listed under v2026.12.30 below. Package, lockfile, final annotated tag and GitHub Release use v2026.12.30+build.2.
+
 ## [v2026.12.30] - 2026-12-30
 
 Portfolio — 2027 New Year Update. This repository uses calendar-versioned release tags; the package and lockfile version now match the release date.
@@ -50,3 +62,5 @@ Portfolio — 2027 New Year Update. This repository uses calendar-versioned rele
 
 [v2026.12.30]: https://github.com/zhongyuan5945/Portfolio/compare/v2026.11.05...v2026.12.30
 [v2026.11.05]: https://github.com/zhongyuan5945/Portfolio/compare/v2026.10.14...v2026.11.05
+
+[v2026.12.30+build.2]: https://github.com/zhongyuan5945/Portfolio/compare/v2026.12.30...v2026.12.30%2Bbuild.2
